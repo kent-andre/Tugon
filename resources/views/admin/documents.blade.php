@@ -1,26 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  @include('partials.favicon')
   <meta charset="UTF-8">
   <title>Document Requests - Tugon Admin</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.51.0/dist/tabler-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --font: 'Lato', sans-serif;
-      --ref-blue: #4F5FE0;
-      --ref-blue-dark: #1F2540;
-      --ref-navy-text: #1E2340;
+      --font: 'Host Grotesk', 'Segoe UI', Arial, sans-serif;
+      --ref-blue: #007F94;
+      --ref-blue-dark: #162B30;
+      --ref-navy-text: #13292F;
       --ref-bg: #F5F6FA;
-      --ref-border: #E4E6EF;
-      --ref-gray-text: #6B7280;
-      --ref-tint: #E9ECFC;
-      --ref-tint-border: #D3D8F5;
+      --ref-border: #E2E8E9;
+      --ref-gray-text: #6A7476;
+      --ref-tint: #E5EFF2;
+      --ref-tint-border: #CBDEE4;
       --sidebar-w: 250px;
     }
 
@@ -33,7 +34,7 @@
       background: var(--ref-bg);
     }
 
-    :focus-visible { outline: 3px solid rgba(79,95,224,.45); outline-offset: 2px; }
+    :focus-visible { outline: 3px solid rgba(0,127,148,.45); outline-offset: 2px; }
 
     /* ===== Layout (same as the other admin pages; sidebar comes from partials.admin-sidebar) ===== */
     .admin-layout { display: flex; min-height: 100vh; }
@@ -42,8 +43,8 @@
     .admin-sidebar .brand-logo-lg { width: 34px; height: 34px; border-radius: 50%; background: var(--ref-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; overflow: hidden; }
     .admin-sidebar .brand-logo-lg svg, .admin-sidebar .brand-logo-lg img { width: 100%; height: 100%; display: block; }
     .admin-sidebar .brand-name { color: #fff; font-size: 15px; font-weight: 700; }
-    .sidebar-label { color: #7A80A8; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; padding: 10px 12px 6px; }
-    .sidebar-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 0 0 2px 0; border-radius: 8px; color: #C4C8E8; font-size: 14px; text-decoration: none; }
+    .sidebar-label { color: #6D8891; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; padding: 10px 12px 6px; }
+    .sidebar-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 0 0 2px 0; border-radius: 8px; color: #BACFD6; font-size: 14px; text-decoration: none; }
     .sidebar-link i { font-size: 17px; }
     .sidebar-link:hover { background: rgba(255,255,255,.06); color: #fff; }
     .sidebar-link.active { background: var(--ref-blue); color: #fff; }
@@ -102,7 +103,7 @@
     }
     .req-table td { padding: 12px 14px; vertical-align: middle; border-bottom: 1px solid var(--ref-border); font-size: 13px; }
     .req-table tbody tr[data-id] { cursor: pointer; }
-    .req-table tbody tr[data-id]:hover td { background: #F8F9FE; }
+    .req-table tbody tr[data-id]:hover td { background: #F7FAFB; }
     .req-table tbody tr:last-child td { border-bottom: none; }
     .ref { font-weight: 600; color: var(--ref-gray-text); white-space: nowrap; }
     .cell-person { display: flex; align-items: center; gap: 10px; }
@@ -124,7 +125,7 @@
     .table-foot { padding: 12px 18px; border-top: 1px solid var(--ref-border); font-size: 12.5px; color: var(--ref-gray-text); }
 
     .empty { padding: 56px 20px; text-align: center; color: var(--ref-gray-text); }
-    .empty i { font-size: 34px; color: #B8BDD6; display: block; margin-bottom: 8px; }
+    .empty i { font-size: 34px; color: #B1C2C7; display: block; margin-bottom: 8px; }
     .empty strong { display: block; color: var(--ref-navy-text); font-size: 16px; margin-bottom: 4px; }
 
     /* Status pills */
@@ -132,8 +133,8 @@
     .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
     .st-pending    { background: #FFF3D6; color: #8A5A00; }
     .st-pending::before    { background: #F5B83D; }
-    .st-processing { background: #E8EBFF; color: #3B48B8; }
-    .st-processing::before { background: #4F5FE0; }
+    .st-processing { background: #E2EFF3; color: #006374; }
+    .st-processing::before { background: #007F94; }
     .st-ready      { background: #DBF3F0; color: #0B6B63; }
     .st-ready::before      { background: #14A79B; }
     .st-completed  { background: #E0F4E6; color: #1C6B34; }
@@ -171,20 +172,26 @@
     .file-tile .fname { font-size: 14px; font-weight: 600; flex: 1; word-break: break-all; }
     .file-tile a { font-size: 13.5px; font-weight: 600; color: var(--ref-blue); text-decoration: none; }
     .file-tile a:hover { text-decoration: underline; }
+    /* Photo check result under each uploaded image */
+    .file-check { font-size: 13px; margin: -4px 0 12px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--ref-border); }
+    .file-check.is-flagged { border-color: #F3DFA7; background: #FFFBF1; }
+    .file-check .head { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    .file-check ul { margin: 6px 0 0; padding-left: 18px; }
+    .file-check li.is-info { color: var(--ref-gray-text); }
 
     .assess-box { background: #FFF8E6; border: 1px solid #F3DFA7; border-radius: 10px; padding: 12px 14px; margin-bottom: 26px; font-size: 14px; }
 
     .timeline { list-style: none; margin: 0; padding: 0; }
-    .timeline li { position: relative; padding: 0 0 18px 30px; color: #9AA0B8; }
+    .timeline li { position: relative; padding: 0 0 18px 30px; color: #94A4A9; }
     .timeline li:last-child { padding-bottom: 0; }
     .timeline li::before { content: ""; position: absolute; left: 7px; top: 18px; bottom: -2px; width: 2px; background: var(--ref-border); }
     .timeline li:last-child::before { display: none; }
-    .tl-dot { position: absolute; left: 0; top: 3px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #C9CDE0; background: #fff; }
+    .tl-dot { position: absolute; left: 0; top: 3px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #C4D1D4; background: #fff; }
     .tl-label { font-size: 13.5px; font-weight: 600; }
     .tl-time { font-size: 13px; }
     .timeline li.is-done, .timeline li.is-current { color: var(--ref-navy-text); }
     .timeline li.is-done .tl-dot { background: var(--ref-blue); border-color: var(--ref-blue); }
-    .timeline li.is-current .tl-dot { background: var(--ref-blue); border-color: var(--ref-blue); box-shadow: 0 0 0 4px rgba(79,95,224,.2); }
+    .timeline li.is-current .tl-dot { background: var(--ref-blue); border-color: var(--ref-blue); box-shadow: 0 0 0 4px rgba(0,127,148,.2); }
     .timeline li.is-done .tl-time, .timeline li.is-current .tl-time { color: var(--ref-gray-text); }
     .timeline li.is-rejected { color: #9B2226; }
     .timeline li.is-rejected .tl-dot { background: #DC4C4C; border-color: #DC4C4C; }
@@ -192,8 +199,8 @@
     .tl-note { margin-top: 6px; font-size: 13.5px; color: var(--ref-navy-text); background: #FDF1F1; border-radius: 8px; padding: 8px 12px; }
 
     .btn-primary-ref { background: var(--ref-blue); border: 1px solid var(--ref-blue); color: #fff; border-radius: 8px; font-weight: 600; padding: 8px 16px; font-size: 13px; }
-    .btn-primary-ref:hover { background: #3E4DCB; color: #fff; }
-    .btn-primary-ref:disabled { background: #B9BFEE; border-color: #B9BFEE; }
+    .btn-primary-ref:hover { background: #006C7D; color: #fff; }
+    .btn-primary-ref:disabled { background: #AAC9D4; border-color: #AAC9D4; }
     .btn-outline-ref { background: #fff; border: 1px solid var(--ref-border); color: var(--ref-navy-text); border-radius: 8px; font-weight: 600; padding: 8px 16px; font-size: 13px; }
     .btn-outline-ref:hover { border-color: var(--ref-blue); color: var(--ref-blue); }
     .btn-danger-ref { background: #fff; border: 1px solid #F0C4C4; color: #B02A2A; border-radius: 8px; font-weight: 600; padding: 8px 16px; font-size: 13px; margin-left: auto; }
@@ -422,6 +429,21 @@
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>`;
     }
 
+    // Photo check of an uploaded image (CheckUploadedIdPhoto). PDFs have no check.
+    const CHECK_LABEL = { pending: 'Photo check: not checked yet', clear: 'Photo check: no problems found',
+      flagged: 'Photo check: flagged for review', error: 'Photo check: could not be checked' };
+    function fileCheckHtml(f) {
+      if (f.name.toLowerCase().endsWith('.pdf')) return '';
+      const status = (f.check && f.check.status) || 'pending';
+      const icon = status === 'flagged' ? 'ti-alert-triangle text-warning' : status === 'clear' ? 'ti-circle-check text-success' : 'ti-clock';
+      const flags = [...((f.check && f.check.flags) || [])];
+      if (f.check && f.check.source === 'basic+ai_failed') flags.push({ label: 'AI check could not run; only the file checks were done', severity: 'info' });
+      return `<div class="file-check ${status === 'flagged' ? 'is-flagged' : ''}">
+        <div class="head"><i class="ti ${icon}"></i>${esc(CHECK_LABEL[status] || CHECK_LABEL.pending)}</div>
+        ${flags.length ? `<ul>${flags.map(x => `<li class="${x.severity === 'info' || x.severity === 'weak' ? 'is-info' : ''}">${esc(x.label)}</li>`).join('')}</ul>` : ''}
+      </div>`;
+    }
+
     function drawerBody(r) {
       const open = r.status === 'pending' || r.status === 'processing';
       const canNote = open || r.status === 'ready';
@@ -444,7 +466,7 @@
         ${r.files.length ? `<div class="d-section">
           <div class="d-heading">Uploaded files</div>
           ${r.files.map(f => `<div class="file-tile"><i class="ti ${fileIcon(f)}"></i>
-              <span class="fname">${esc(f.name)}</span><a href="${esc(f.url)}" target="_blank" rel="noopener">View</a></div>`).join('')}
+              <span class="fname">${esc(f.name)}</span><a href="${esc(f.url)}" target="_blank" rel="noopener">View</a></div>${fileCheckHtml(f)}`).join('')}
         </div>` : ''}
 
         ${r.type === 'indigency' && open ? `<div class="assess-box">
@@ -481,8 +503,8 @@
                 <button class="btn-danger-ref" data-act="rejected">Reject</button>`;
       } else if (r.status === 'ready') {
         html = `<button class="btn-primary-ref" data-act="completed">${vacc ? 'Mark as vaccinated' : 'Mark as claimed'}</button>
-                ${vacc ? '' : '<button class="btn-outline-ref" data-act="print"><i class="ti ti-printer me-1"></i>Print</button>'}`;
-      } else if (r.status === 'completed' && !vacc) {
+                <button class="btn-outline-ref" data-act="print"><i class="ti ti-printer me-1"></i>${vacc ? 'Print slip' : 'Print'}</button>`;
+      } else if (r.status === 'completed') {
         html = `<button class="btn-outline-ref" data-act="print"><i class="ti ti-printer me-1"></i>Print copy</button>`;
       }
       html += `<button class="btn-outline-ref ${html ? '' : 'ms-auto'}" data-bs-dismiss="offcanvas">Close</button>`;
@@ -513,7 +535,8 @@
       const unlock = () => { if (btn) btn.disabled = false; };
       const r = byId(currentId);
 
-      if (action === 'print') { toast(r.ref + ' sent to print'); return; }
+      // Opens the printable document (Admin\DocumentRequestController@printDocument) in a new tab.
+      if (action === 'print') { window.open("{{ url('/admin/documents') }}/" + r.id + '/print', '_blank', 'noopener'); return; }
 
       if (action === 'rejected' && !r.note.trim()) {
         const box = $('#noteInput');
@@ -581,7 +604,6 @@
     render();
   </script>
 
-  <link href="{{ asset('css/pabarang.css') }}" rel="stylesheet">
-<link href="{{ asset('css/pabarang-admin.css') }}" rel="stylesheet">
+  <link href="{{ asset('css/pabarang.css') }}?v={{ @filemtime(public_path('css/pabarang.css')) }}" rel="stylesheet">
 </body>
 </html>

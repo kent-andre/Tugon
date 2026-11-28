@@ -1,28 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  @include('partials.favicon')
   <meta charset="UTF-8">
   <title>Official Accounts - Tugon Admin</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.51.0/dist/tabler-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --ref-blue: #4F5FE0; --ref-navy-text: #1E2340; --ref-gray-text: #6B7280;
-      --ref-bg: #F5F6FA; --ref-border: #E4E6EF; --ref-red: #D64545;
+      --ref-blue: #007F94; --ref-navy-text: #13292F; --ref-gray-text: #6A7476;
+      --ref-bg: #F5F6FA; --ref-border: #E2E8E9; --ref-red: #D64545;
     }
-    body { font-family: 'Lato', sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); margin: 0; }
+    body { font-family: 'Host Grotesk', 'Segoe UI', Arial, sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); margin: 0; }
 
     .admin-layout { display: flex; min-height: 100vh; }
-    .admin-sidebar { width: 250px; background: #1E2340; padding: 24px 18px; flex-shrink: 0; }
+    .admin-sidebar { width: 250px; background: #13292F; padding: 24px 18px; flex-shrink: 0; }
     .admin-sidebar .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; padding: 0 6px; }
     .admin-sidebar .brand-logo-lg { width: 34px; height: 34px; border-radius: 50%; background: var(--ref-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
     .admin-sidebar .brand-name { color: #fff; font-size: 15px; font-weight: 700; }
-    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #7A80A8; padding: 10px 12px 6px; }
-    .sidebar-link { display: flex; align-items: center; gap: 10px; color: #C4C8E8; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 2px; }
+    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #6D8891; padding: 10px 12px 6px; }
+    .sidebar-link { display: flex; align-items: center; gap: 10px; color: #BACFD6; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 2px; }
     .sidebar-link i { font-size: 17px; }
     .sidebar-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
     .sidebar-link.active { background: var(--ref-blue); color: #fff; }
@@ -38,12 +39,12 @@
 
     .acct-row { display: flex; align-items: center; gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--ref-border); }
     .acct-row:last-child { border-bottom: none; }
-    .acct-avatar { width: 40px; height: 40px; border-radius: 50%; background: #E7EAFD; color: var(--ref-blue); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+    .acct-avatar { width: 40px; height: 40px; border-radius: 50%; background: #E2EEF2; color: var(--ref-blue); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
     .acct-name { font-size: 14.5px; font-weight: 700; }
     .acct-meta { font-size: 12px; color: var(--ref-gray-text); }
     .pill { font-size: 11.5px; font-weight: 600; padding: 4px 11px; border-radius: 10px; white-space: nowrap; }
-    .role-captain { background: #E7EAFD; color: var(--ref-blue); }
-    .role-secretary { background: #E1EEFB; color: #0C5FA1; }
+    .role-captain { background: #E2EEF2; color: var(--ref-blue); }
+    .role-secretary { background: #E4EFEE; color: #006B68; }
     .role-staff { background: #EDEDED; color: #555; }
     .off { background: #FDE8E8; color: var(--ref-red); }
   </style>
@@ -134,7 +135,7 @@
             </select>
           </div>
           <div><label class="form-label">Temporary password</label><input name="password" type="text" class="form-control form-control-sm" minlength="8" required autocomplete="off">
-            <div class="hint mt-1">Give this to the official in person. They change it under Change Password.</div></div>
+            <div class="hint mt-1">At least 8 characters with upper and lower case letters, a number and a symbol, and not their name or email. Give this to the official in person. They change it under Change Password.</div></div>
         </div>
         <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-sm" style="background: var(--ref-blue); color: #fff;">Create Account</button></div>
       </form>
@@ -142,7 +143,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <link href="{{ asset('css/pabarang.css') }}" rel="stylesheet">
-  <link href="{{ asset('css/pabarang-admin.css') }}" rel="stylesheet">
+  <link href="{{ asset('css/pabarang.css') }}?v={{ @filemtime(public_path('css/pabarang.css')) }}" rel="stylesheet">
 </body>
 </html>

@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  @include('partials.favicon')
   <meta charset="UTF-8">
   <title>Summons {{ $case['ref'] }} - Tugon Admin</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
-    body { margin: 0; background: #E9EAF0; font-family: Georgia, 'Times New Roman', serif; }
-    .toolbar { font-family: Arial, sans-serif; padding: 12px 16px; background: #1E2340; color: #fff; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .toolbar button { font-size: 14px; padding: 7px 14px; border: 0; border-radius: 6px; background: #4F5FE0; color: #fff; cursor: pointer; }
-    .toolbar span { font-size: 13px; color: #C4C8E8; }
+    body { margin: 0; background: #E7EBEC; font-family: Georgia, 'Times New Roman', serif; }
+    .toolbar { font-family: Arial, sans-serif; padding: 12px 16px; background: #13292F; color: #fff; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .toolbar button { font-size: 14px; padding: 7px 14px; border: 0; border-radius: 6px; background: #007F94; color: #fff; cursor: pointer; }
+    .toolbar span { font-size: 13px; color: #BACFD6; }
     .page { background: #fff; width: 210mm; max-width: 100%; min-height: 280mm; margin: 18px auto; padding: 20mm 18mm; box-sizing: border-box; }
     .return { margin-top: 36px; padding-top: 14px; border-top: 2px solid #111; font-size: 14.5px; line-height: 1.7; }
     .return h4 { margin: 0 0 8px; font-size: 15px; letter-spacing: .06em; }

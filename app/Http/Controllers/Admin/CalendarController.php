@@ -70,14 +70,14 @@ class CalendarController extends Controller
         $allDay = $request->boolean('all_day');
 
         $data = $request->validate([
-            'title'       => 'required|string|max:160',
-            'category'    => ['required', Rule::in(array_keys(config('pabarang.event_categories')))],
-            'location'    => 'nullable|string|max:160',
+            'title' => 'required|string|max:160',
+            'category' => ['required', Rule::in(array_keys(config('pabarang.event_categories')))],
+            'location' => 'nullable|string|max:160',
             'description' => 'nullable|string|max:2000',
-            'starts_at'   => 'required|date',
-            'ends_at'     => 'nullable|date|after_or_equal:starts_at',
-            'all_day'     => 'nullable|boolean',
-            'is_public'   => 'nullable|boolean',
+            'starts_at' => 'required|date',
+            'ends_at' => 'nullable|date|after_or_equal:starts_at',
+            'all_day' => 'nullable|boolean',
+            'is_public' => 'nullable|boolean',
             'allows_preregistration' => 'nullable|boolean',
         ], [
             'ends_at.after_or_equal' => 'The end must be on or after the start.',
@@ -107,40 +107,42 @@ class CalendarController extends Controller
             $from = now()->startOfMonth();
             $to = now()->endOfMonth();
         }
+
         return [$from, $to];
     }
 
     /** Scheduled blotter hearings (read-only, admin calendar only). */
     private function hearings(Carbon $from, Carbon $to)
     {
-        $color = config('pabarang.hearing_color', '#6B7280');
+        $color = config('pabarang.hearing_color', '#6A7476');
 
         return DB::table('blotters')
             ->whereNotNull('hearing_at')
             ->whereBetween('hearing_at', [$from, $to])
-            ->whereIn('status', ['summons', 'hearing'])   // open cases with a hearing set
+            ->whereIn('status', ['summons', 'hearing', 'pangkat'])   // open cases with a hearing set
             ->orderBy('hearing_at')
             ->get(['id', 'complainant', 'respondent', 'hearing_at', 'hearing_place', 'mediator'])
             ->map(function ($b) use ($color) {
-                $ref = 'BR-' . str_pad((string) $b->id, 5, '0', STR_PAD_LEFT);
+                $ref = 'BR-'.str_pad((string) $b->id, 5, '0', STR_PAD_LEFT);
                 $at = Carbon::parse($b->hearing_at);
+
                 return [
-                    'id'              => 'h' . $b->id,
-                    'title'           => 'Hearing ' . $ref,
-                    'start'           => $at->format('Y-m-d\TH:i:s'),
-                    'end'             => $at->copy()->addHour()->format('Y-m-d\TH:i:s'),
-                    'allDay'          => false,
+                    'id' => 'h'.$b->id,
+                    'title' => 'Hearing '.$ref,
+                    'start' => $at->format('Y-m-d\TH:i:s'),
+                    'end' => $at->copy()->addHour()->format('Y-m-d\TH:i:s'),
+                    'allDay' => false,
                     'backgroundColor' => $color,
-                    'borderColor'     => $color,
-                    'editable'        => false,
-                    'extendedProps'   => [
-                        'kind'          => 'hearing',
+                    'borderColor' => $color,
+                    'editable' => false,
+                    'extendedProps' => [
+                        'kind' => 'hearing',
                         'categoryLabel' => 'Blotter hearing',
-                        'parties'       => $b->complainant . ' vs. ' . $b->respondent,
-                        'location'      => (string) ($b->hearing_place ?: config('pabarang.hearing_place')),
-                        'mediator'      => (string) $b->mediator,
-                        'when'          => $at->format('D, M j, Y, g:i A'),
-                        'url'           => url('/admin/blotters'),
+                        'parties' => $b->complainant.' vs. '.$b->respondent,
+                        'location' => (string) ($b->hearing_place ?: config('pabarang.hearing_place')),
+                        'mediator' => (string) $b->mediator,
+                        'when' => $at->format('D, M j, Y, g:i A'),
+                        'url' => url('/admin/blotters'),
                     ],
                 ];
             });

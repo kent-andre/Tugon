@@ -5,14 +5,14 @@
    ============================================ */
 
 :root {
-  --color-dark: #1E2340;         /* navy - main text color, matches home page's navy */
-  --color-primary: #4F5FE0;      /* main blue accent - buttons, links, panel backgrounds */
-  --color-primary-dark: #3E4DCB; /* darker blue - hover states */
-  --color-primary-light: #E7EAFD;/* light blue - used behind icons/badges */
-  --color-gray: #6B7280;         /* medium gray - secondary text */
+  --color-dark: #13292F;         /* navy - main text color, matches home page's navy */
+  --color-primary: #007F94;      /* main blue accent - buttons, links, panel backgrounds */
+  --color-primary-dark: #006C7D; /* darker blue - hover states */
+  --color-primary-light: #E2EEF2;/* light blue - used behind icons/badges */
+  --color-gray: #485B5F;         /* secondary text: 7.2:1 on white */
   --color-bg: #F5F6FA;           /* light gray-blue - page background */
   --color-red: #D64545;          /* red - warnings/errors, matches home page's urgent color */
-  --color-border: #E4E6EF;       /* soft border color for inputs and cards */
+  --color-border: #CFDBDE;       /* border color for inputs and cards */
 }
 
 * {
@@ -38,7 +38,7 @@ body.login-page {
 }
 
 body {
-  font-family: 'Lato', sans-serif;
+  font-family: 'Host Grotesk', 'Segoe UI', Arial, sans-serif;
   background-color: var(--color-bg);
   color: var(--color-dark);
 }
@@ -112,7 +112,7 @@ body {
 }
 
 .brand-subtext {
-  color: #C7CBF0;
+  color: #BBD3DC;
   font-size: 0.9rem;
   max-width: 300px;
   line-height: 1.6;
@@ -128,7 +128,7 @@ body {
    this is a different portal from the resident login */
 .admin-badge {
   display: inline-block;
-  background-color: rgba(79, 95, 224, 0.18);
+  background-color: rgba(0,127,148, 0.18);
   color: var(--color-primary);
   border: 1px solid var(--color-primary);
   border-radius: 20px;
@@ -145,7 +145,7 @@ body {
   gap: 0.6rem;
   margin-bottom: 0.75rem;
   font-size: 0.9rem;
-  color: #DEE1FA;
+  color: #D6E6EC;
 }
 
 /* ---------- Right side form panel ---------- */
@@ -208,7 +208,7 @@ body {
 
 .form-control:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 0.2rem rgba(79, 95, 224, 0.15);
+  box-shadow: 0 0 0 0.2rem rgba(0,127,148, 0.15);
 }
 
 /* Small helper text under the page title */
@@ -229,7 +229,7 @@ body {
 
 .alert-red {
   background-color: #F7E4E4;
-  color: var(--color-red);
+  color: #A32B2B;
   border: 1px solid var(--color-red);
   border-radius: 8px;
   padding: 0.75rem 1rem;
@@ -258,7 +258,7 @@ body {
 
 /* ---------- The switch ---------- */
 .role-switch {
-  --rs-color: #1D4ED8;          /* your blue (use #C9A227 for gold) */
+  --rs-color: #006D77;          /* your blue (use #C9A227 for gold) */
   --rs-skew: -14deg;
 
   position: relative;
@@ -356,7 +356,7 @@ body[data-role="admin"]    .brand-set[data-role="admin"] {
   position: sticky; top: 0; height: 100vh; overflow: hidden;
   display: flex; flex-direction: column; justify-content: space-between;
   padding: 3rem 2.5rem; color: #fff;
-  background: linear-gradient(165deg, #1E2340 0%, #2B3590 70%, #4F5FE0 100%);
+  background: linear-gradient(165deg, #13292F 0%, #004B59 70%, #007F94 100%);
 }
 .register-aside::after {            /* soft ring, the one decorative touch */
   content: ""; position: absolute; right: -140px; bottom: -140px;
@@ -365,16 +365,16 @@ body[data-role="admin"]    .brand-set[data-role="admin"] {
 }
 .register-aside .aside-logo { width: 46px; height: 46px; border-radius: 12px; overflow: hidden; }
 .register-aside h1 { font-size: 1.9rem; font-weight: 800; line-height: 1.25; margin: 1.5rem 0 .75rem; }
-.register-aside .aside-lead { color: #C7CBF0; font-size: .95rem; line-height: 1.6; max-width: 310px; }
+.register-aside .aside-lead { color: #BBD3DC; font-size: .95rem; line-height: 1.6; max-width: 310px; }
 .aside-steps { list-style: none; padding: 0; margin: 0; position: relative; z-index: 1; }
-.aside-steps li { display: flex; gap: .9rem; align-items: flex-start; margin-bottom: 1.15rem; font-size: .92rem; color: #DEE1FA; line-height: 1.45; }
+.aside-steps li { display: flex; gap: .9rem; align-items: flex-start; margin-bottom: 1.15rem; font-size: .92rem; color: #D6E6EC; line-height: 1.45; }
 .aside-steps li strong { display: block; color: #fff; font-weight: 700; }
 .aside-steps .step-num {
   flex: 0 0 30px; height: 30px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   font-weight: 800; font-size: .85rem; border: 1.5px solid rgba(255,255,255,.45);
 }
-.aside-steps li:first-child .step-num { background: #fff; color: #1E2340; border-color: #fff; }
+.aside-steps li:first-child .step-num { background: #fff; color: #13292F; border-color: #fff; }
 
 /* Right: the form */
 .register-main { padding: 3rem 2.5rem; background: #fff; display: flex; justify-content: center; }
@@ -393,10 +393,10 @@ body[data-role="admin"]    .brand-set[data-role="admin"] {
   padding: .65rem .85rem; background-color: #FAFBFE; font-size: .95rem;
 }
 .register-card .form-control:focus,
-.register-card .form-select:focus { background-color: #fff; border-color: var(--color-primary); box-shadow: 0 0 0 .2rem rgba(79,95,224,.15); }
-.register-card .form-control:disabled { background-color: #F0F2F8; color: var(--color-gray); }
+.register-card .form-select:focus { background-color: #fff; border-color: var(--color-primary); box-shadow: 0 0 0 .2rem rgba(0,127,148,.15); }
+.register-card .form-control:disabled { background-color: #EFF3F4; color: var(--color-gray); }
 
-#idPreviewBox { background: var(--color-primary-light); border: 1.5px dashed #AEB6F2; border-radius: 12px; }
+#idPreviewBox { background: var(--color-primary-light); border: 1.5px dashed #79C8E1; border-radius: 12px; }
 
 .consent-box { background: var(--color-primary-light); border-radius: 12px; padding: .9rem 1rem .9rem 2.3rem; margin-bottom: 1.25rem; }
 .register-card .btn-gold { border-radius: 10px; padding: .8rem; font-size: 1rem; }

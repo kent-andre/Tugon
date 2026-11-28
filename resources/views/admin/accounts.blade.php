@@ -1,29 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  @include('partials.favicon')
   <meta charset="UTF-8">
   <title>Resident Accounts - Tugon Admin</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.51.0/dist/tabler-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --ref-blue: #4F5FE0; --ref-navy-text: #1E2340; --ref-gray-text: #6B7280;
-      --ref-bg: #F5F6FA; --ref-border: #E4E6EF; --ref-red: #D64545;
+      --ref-blue: #007F94; --ref-navy-text: #13292F; --ref-gray-text: #6A7476;
+      --ref-bg: #F5F6FA; --ref-border: #E2E8E9; --ref-red: #D64545;
     }
-    body { font-family: 'Lato', sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); margin: 0; }
+    body { font-family: 'Host Grotesk', 'Segoe UI', Arial, sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); margin: 0; }
 
     .admin-layout { display: flex; min-height: 100vh; }
-    .admin-sidebar { width: 250px; background: #1E2340; padding: 24px 18px; flex-shrink: 0; }
+    .admin-sidebar { width: 250px; background: #13292F; padding: 24px 18px; flex-shrink: 0; }
     .admin-sidebar .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; padding: 0 6px; }
     .admin-sidebar .brand-logo-lg { width: 34px; height: 34px; border-radius: 50%; background: var(--ref-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
     .admin-sidebar .brand-name { color: #fff; font-size: 15px; font-weight: 700; }
-    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #7A80A8; padding: 10px 12px 6px; }
-    .sidebar-link { display: flex; align-items: center; gap: 10px; color: #C4C8E8; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 2px; }
+    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #6D8891; padding: 10px 12px 6px; }
+    .sidebar-link { display: flex; align-items: center; gap: 10px; color: #BACFD6; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 2px; }
     .sidebar-link i { font-size: 17px; }
     .sidebar-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
     .sidebar-link.active { background: var(--ref-blue); color: #fff; }
@@ -56,13 +57,13 @@
     .tab:hover { color: var(--ref-navy-text); }
     .tab.active { color: var(--ref-blue); border-bottom-color: var(--ref-blue); }
     .tab-count { background: var(--ref-bg); color: var(--ref-gray-text); border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 700; }
-    .tab.active .tab-count { background: #E7EAFD; color: var(--ref-blue); }
+    .tab.active .tab-count { background: #E2EEF2; color: var(--ref-blue); }
 
     /* Resident rows */
     .resident-row { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--ref-border); }
     .resident-row:last-child { border-bottom: none; }
     .resident-avatar {
-      width: 42px; height: 42px; border-radius: 50%; background: #E7EAFD; color: var(--ref-blue);
+      width: 42px; height: 42px; border-radius: 50%; background: #E2EEF2; color: var(--ref-blue);
       display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0;
     }
     .resident-name { font-size: 14.5px; font-weight: 700; }
@@ -76,12 +77,20 @@
     .st-rejected { background: #FDE8E8; color: var(--ref-red); }
 
     .empty { padding: 56px 20px; text-align: center; color: var(--ref-gray-text); }
-    .empty i { font-size: 34px; color: #B8BDD6; display: block; margin-bottom: 8px; }
+    .empty i { font-size: 34px; color: #B1C2C7; display: block; margin-bottom: 8px; }
 
     /* Modal */
     .modal-section-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ref-gray-text); margin: 18px 0 8px; }
     .modal-section-label:first-of-type { margin-top: 0; }
-    #modalIdImg { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid var(--ref-border); }
+    /* Whole ID visible (no cropping); click opens it full size */
+    #modalIdImg { display: block; width: 100%; max-height: 360px; object-fit: contain; background: #F3F7F8; border-radius: 8px; border: 1px solid var(--ref-border); }
+    #modalIdOpen[href] { cursor: zoom-in; }
+    /* ID photo check result (same look as the concern photo check) */
+    .id-check { font-size: 13px; border: 1px solid var(--ref-border); border-radius: 8px; padding: 8px 12px; }
+    .id-check.is-flagged { border-color: #F3DFA7; background: #FFFBF1; }
+    .id-check .id-check-head { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    .id-check ul { margin: 6px 0 0; padding-left: 18px; }
+    .id-check li.is-info { color: var(--ref-gray-text); }
     .rid-box { display: flex; justify-content: space-between; align-items: center; background: #E1F5E4; border: 1px solid #BFE3C7; border-radius: 10px; padding: 12px 16px; margin-bottom: 4px; }
     .rid-box .rid-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #1E7A34; }
     .rid-box .rid-value { font-size: 18px; font-weight: 800; color: #1E7A34; }
@@ -209,11 +218,36 @@
 
           <div class="modal-section-label">Valid ID Submitted</div>
           <p style="font-size: 13px; color: var(--ref-gray-text); margin-bottom:8px;" id="modalIdType"></p>
-          <img id="modalIdImg" src="" alt="Valid ID">
+          <a id="modalIdOpen" target="_blank" rel="noopener" title="Open full size"><img id="modalIdImg" src="" alt="Valid ID"></a>
+          <div id="modalIdCheck" class="id-check mt-2"></div>
 
           <div id="modalRejectBox" class="reject-box mt-3 d-none">
             <strong>Rejection reason:</strong> <span id="modalRejectReason"></span>
           </div>
+
+          {{-- Correction of an approved record, after the resident shows proof at the hall --}}
+          <form id="editForm" class="d-none" novalidate>
+            <div class="modal-section-label">{{ __('Correct details') }}</div>
+            <p style="font-size: 13px; color: var(--ref-gray-text);">{{ __('Check the resident\'s proof before saving. Birthdate, gender and the ID stay as registered.') }}</p>
+            <div class="row g-2">
+              <div class="col-sm-4"><label class="form-label small" for="eFirst">{{ __('First name') }}</label><input class="form-control form-control-sm" id="eFirst" name="first_name" maxlength="100" required></div>
+              <div class="col-sm-4"><label class="form-label small" for="eMiddle">{{ __('Middle name') }}</label><input class="form-control form-control-sm" id="eMiddle" name="middle_name" maxlength="100"></div>
+              <div class="col-sm-4"><label class="form-label small" for="eLast">{{ __('Last name') }}</label><input class="form-control form-control-sm" id="eLast" name="last_name" maxlength="100" required></div>
+              <div class="col-sm-4"><label class="form-label small" for="eCivil">{{ __('Civil status') }}</label>
+                <select class="form-select form-select-sm" id="eCivil" name="civil_status">
+                  @foreach (['Single', 'Married', 'Widowed', 'Separated'] as $civil)<option>{{ $civil }}</option>@endforeach
+                </select></div>
+              <div class="col-sm-8"><label class="form-label small" for="eOccupation">{{ __('Occupation') }}</label><input class="form-control form-control-sm" id="eOccupation" name="occupation" maxlength="100"></div>
+              <div class="col-sm-8"><label class="form-label small" for="eEmail">{{ __('Email') }}</label><input type="email" class="form-control form-control-sm" id="eEmail" name="email" maxlength="255" required></div>
+              <div class="col-sm-4"><label class="form-label small" for="eContact">{{ __('Mobile number') }}</label><input class="form-control form-control-sm" id="eContact" name="contact" inputmode="numeric" maxlength="11" placeholder="09XXXXXXXXX" required></div>
+              <div class="col-12"><label class="form-label small" for="eEmergency">{{ __('Emergency contact person') }}</label><input class="form-control form-control-sm" id="eEmergency" name="emergency_contact" maxlength="255"></div>
+              <div class="col-sm-4"><label class="form-label small" for="ePurok">{{ __('Zone') }}</label>
+                <select class="form-select form-select-sm" id="ePurok" name="purok">
+                  @foreach (config('pabarang.puroks') as $purok)<option>{{ $purok }}</option>@endforeach
+                </select></div>
+              <div class="col-sm-8"><label class="form-label small" for="eAddress">{{ __('Complete address') }}</label><input class="form-control form-control-sm" id="eAddress" name="address" maxlength="255" required></div>
+            </div>
+          </form>
 
         </div>
         <div class="modal-footer" id="modalFooter">
@@ -236,7 +270,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const STATUS_LABEL = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' };
-    const NO_ID_IMG = 'https://placehold.co/700x300/E4E6EF/6B7280?text=No+ID+photo+on+file';
+    const NO_ID_IMG = '{{ asset('images/no-photo.svg') }}';
     let currentFilter = 'all';
     let activeRow = null;
     const residentModal = new bootstrap.Modal(document.getElementById('residentModal'));
@@ -347,6 +381,35 @@
 
     function setText(id, value) { document.getElementById(id).textContent = value; }
 
+    // ID photo check: flagged = warning with reasons; otherwise one quiet line. Built with textContent (flags hold model text).
+    const CHECK_LABEL = { pending: 'Photo check: not checked yet', clear: 'Photo check: no problems found',
+      flagged: 'Photo check: flagged for review', error: 'Photo check: could not be checked' };
+    function renderPhotoCheck(box, check, hasFile) {
+      box.replaceChildren();
+      box.classList.toggle('d-none', !hasFile);
+      if (!hasFile) return;
+      const status = (check && check.status) || 'pending';
+      box.classList.toggle('is-flagged', status === 'flagged');
+      const head = document.createElement('div');
+      head.className = 'id-check-head';
+      const icon = document.createElement('i');
+      icon.className = 'ti ' + (status === 'flagged' ? 'ti-alert-triangle text-warning' : status === 'clear' ? 'ti-circle-check text-success' : 'ti-clock');
+      head.append(icon, CHECK_LABEL[status] || CHECK_LABEL.pending);
+      box.append(head);
+      const flags = [...((check && check.flags) || [])];
+      if (check && check.source === 'basic+ai_failed') flags.push({ label: 'AI check could not run; only the file checks were done', severity: 'info' });
+      if (flags.length) {
+        const ul = document.createElement('ul');
+        flags.forEach(f => {
+          const li = document.createElement('li');
+          li.textContent = f.label;
+          if (f.severity === 'info' || f.severity === 'weak') li.className = 'is-info';
+          ul.append(li);
+        });
+        box.append(ul);
+      }
+    }
+
     function fillModal(row) {
       const d = row._info;
       setText('modalName', d.name);
@@ -374,6 +437,9 @@
       setText('mAddress', d.address);
       setText('modalIdType', d.idType);
       document.getElementById('modalIdImg').src = d.idUrl || NO_ID_IMG;
+      const idOpen = document.getElementById('modalIdOpen');
+      if (d.idUrl) { idOpen.href = d.idUrl; } else { idOpen.removeAttribute('href'); }
+      renderPhotoCheck(document.getElementById('modalIdCheck'), d.idUrl ? d.idCheck : null, !!d.idUrl);
 
       const badge = document.getElementById('modalStatusBadge');
       badge.className = 'status-pill st-' + d.status;
@@ -396,13 +462,61 @@
         document.getElementById('modalApproveBtn').addEventListener('click', () => approve(activeRow, () => residentModal.hide()));
         document.getElementById('modalRejectBtn').addEventListener('click', () => reject(activeRow, () => residentModal.hide()));
       }
+      document.getElementById('editForm').classList.add('d-none');
+      if (d.status === 'approved') {
+        footer.insertAdjacentHTML('afterbegin', '<button type="button" class="btn btn-outline-secondary btn-sm me-auto" id="modalEditBtn">Edit details</button>');
+        document.getElementById('modalEditBtn').addEventListener('click', () => openEdit(activeRow));
+      }
       residentModal.show();
+    }
+
+    // ---- Correct details (approved accounts) ----
+    const EDIT_FIELDS = { eFirst: 'first_name', eMiddle: 'middle_name', eLast: 'last_name', eCivil: 'civil_status',
+      eOccupation: 'occupation', eEmail: 'email', eContact: 'contact', eEmergency: 'emergency_contact', ePurok: 'purok', eAddress: 'address' };
+
+    function openEdit(row) {
+      const form = document.getElementById('editForm');
+      Object.entries(EDIT_FIELDS).forEach(([id, key]) => document.getElementById(id).value = row._info.edit[key] || '');
+      form.classList.remove('d-none');
+      document.getElementById('eFirst').focus();
+      document.getElementById('modalFooter').innerHTML = `
+        <button type="button" class="btn btn-secondary btn-sm me-auto" id="editCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-sm" style="background: var(--ref-blue); color:#fff;" id="editSaveBtn">Save changes</button>`;
+      document.getElementById('editCancelBtn').addEventListener('click', () => fillModal(row));
+      document.getElementById('editSaveBtn').addEventListener('click', () => saveEdit(row));
+    }
+
+    async function saveEdit(row) {
+      const btn = document.getElementById('editSaveBtn');
+      const body = {};
+      Object.entries(EDIT_FIELDS).forEach(([id, key]) => body[key] = document.getElementById(id).value.trim());
+      btn.disabled = true;
+      try {
+        const res = await fetch("{{ url('/admin/accounts') }}/" + row._info.id + '/details', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+          body: JSON.stringify(body)
+        });
+        if (res.status === 401) { toast('Your session expired. Please log in again.'); return; }
+        const b = await res.json().catch(() => ({}));
+        if (!res.ok) { toast(b.errors ? Object.values(b.errors)[0][0] : (b.message || 'Could not save.')); return; }
+
+        row._info = b.resident;
+        row.querySelector('.resident-name').textContent = b.resident.name;
+        row.querySelector('.resident-avatar').textContent = b.resident.name.split(' ').filter(Boolean).map(w => w[0]).slice(0, 2).join('');
+        renderMeta(row);
+        fillModal(row);
+        toast('Details saved for ' + b.resident.name);
+      } catch (e) {
+        toast('Could not reach the server. Check your connection and try again.');
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     refreshCounts();
   </script>
 
-  <link href="{{ asset('css/pabarang.css') }}" rel="stylesheet">
-  <link href="{{ asset('css/pabarang-admin.css') }}" rel="stylesheet">
+  <link href="{{ asset('css/pabarang.css') }}?v={{ @filemtime(public_path('css/pabarang.css')) }}" rel="stylesheet">
 </body>
 </html>

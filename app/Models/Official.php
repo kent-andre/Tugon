@@ -8,7 +8,18 @@ use Illuminate\Support\Facades\Storage;
 
 class Official extends Model
 {
-    protected $fillable = ['group', 'name', 'position', 'committee', 'contact', 'term', 'photo_path', 'sort_order'];
+    protected $fillable = ['group', 'name', 'position', 'committee', 'contact', 'email', 'term', 'birthdate', 'bio', 'photo_path', 'sort_order'];
+
+    protected function casts(): array
+    {
+        return ['birthdate' => 'date'];
+    }
+
+    /** Age worked out from the birthdate, so it never goes stale. Null when no birthdate is saved. */
+    public function age(): ?int
+    {
+        return $this->birthdate?->age;
+    }
 
     public function scopeOrdered(Builder $q): Builder
     {
@@ -24,6 +35,7 @@ class Official extends Model
     public function initials(): string
     {
         $clean = preg_replace('/\b(Hon\.|Mr\.|Mrs\.|Ms\.|Ma\.)\s*/', '', $this->name);
+
         return collect(preg_split('/\s+/', trim($clean)))->filter()->take(2)
             ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
     }
@@ -34,6 +46,7 @@ class Official extends Model
         if (! $this->photo_path) {
             return null;
         }
+
         return str_starts_with($this->photo_path, 'images/')
             ? asset($this->photo_path)
             : Storage::disk('public')->url($this->photo_path);

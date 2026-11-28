@@ -1,46 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Request a Document - Tugon</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  @include('partials.resident-head', ['title' => 'Request a document'])
   <meta name="csrf-token" content="{{ csrf_token() }}">
-
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;800&display=swap" rel="stylesheet">
-
   <style>
-    :root {
-      --ref-blue: #4F5FE0; --ref-navy-text: #1E2340; --ref-gray-text: #6B7280;
-      --ref-bg: #F5F6FA; --ref-border: #E4E6EF;
+    .needs { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .needs span { display: inline-flex; align-items: center; gap: 5px; }
+    .modal-note { font-size: 14px; color: var(--ink-2); background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 16px; }
+    .file-hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .how { border-color: var(--line-strong); }
+    .doc-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+    .doc-list { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    .how { position: sticky; top: 24px; }
+    .how-step { display: flex; gap: 12px; padding: 16px 20px; }
+    .how-step + .how-step { border-top: 1px solid var(--line); }
+    .how b { display: block; font-size: 14.5px; margin-bottom: 2px; }
+    .how .n { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; font-size: 13px; font-weight: 700; background: var(--navy); color: #fff; }
+    @media (max-width: 991.98px) {
+      .doc-layout { grid-template-columns: 1fr; }
+      .how { position: static; }
     }
-    body { font-family: 'Lato', sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); }
-
-    /* ===== Sidebar (shared across all resident pages) ===== */
-    :root { --navy: #181a35; --navy-active: #5b52f5; }
-    .main { margin-left: 250px; }
-    .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--navy-active); color: #fff;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 18px 40px 0; }
-
-    .page-wrap { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
-
-    .doc-card {
-      background: #fff; border: 1px solid var(--ref-border); border-radius: 12px;
-      padding: 26px; height: 100%; text-align: center;
-      display: flex; flex-direction: column;   /* lets the button sit at the bottom of every card */
-    }
-    .doc-icon { width: 56px; height: 56px; border-radius: 12px; background: var(--ref-bg); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
-    .doc-icon i { font-size: 26px; color: var(--ref-blue); }
-    .doc-title { font-size: 16px; font-weight: 700; line-height: 1.3; min-height: 2.6em; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; }
-    .doc-desc { font-size: 13px; color: var(--ref-gray-text); margin-bottom: 18px; flex-grow: 1; }
-    .btn-request { background: var(--ref-blue); color: #fff; border: none; border-radius: 8px; padding: 9px 0; width: 100%; font-weight: 600; font-size: 14px; margin-top: auto; }
-    .btn-request:hover { background: #3E4DCB; color: #fff; }
-
-    .form-label { font-weight: 600; font-size: 13.5px; }
-    .modal-note { font-size: 12.5px; color: var(--ref-gray-text); background: var(--ref-bg); border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; }
-    .file-hint { font-size: 12px; color: var(--ref-gray-text); margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -51,81 +30,54 @@
     $old = fn ($type, $key, $default = '') => old('_doc') === $type ? (string) old($key, $default) : (string) $default;
     $modalFor = ['clearance' => 'clearanceModal', 'residency' => 'residencyModal', 'indigency' => 'indigencyModal',
                  'business' => 'businessModal', 'vaccination' => 'vaccinationModal', 'id' => 'seniorPwdModal'];
+    // What each request asks for, taken from the forms below
+    $docList = [
+      ['clearance', 'Often needed for jobs, permits and loans.', ['ti-id' => 'Valid ID', 'ti-building' => 'Pick up at the hall']],
+      ['residency', 'Confirms that you live in Barangay Alejal.', ['ti-id' => 'Valid ID', 'ti-building' => 'Pick up at the hall']],
+      ['indigency', 'For financial aid, scholarships or medical assistance.', ['ti-id' => 'Valid ID', 'ti-clock' => 'May need an assessment', 'ti-building' => 'Pick up at the hall']],
+      ['business', 'Lets a business operate in the barangay.', ['ti-id' => 'Valid ID', 'ti-map-pin' => 'Business name and address', 'ti-building' => 'Pick up at the hall']],
+      ['vaccination', 'Book a slot at the Barangay Health Center.', ['ti-calendar' => 'Preferred date', 'ti-first-aid-kit' => 'Visit the health center']],
+      ['id', 'Apply for a Senior Citizen or PWD ID card.', ['ti-id' => 'ID or birth certificate', 'ti-file' => 'Medical certificate (PWD)', 'ti-building' => 'Pick up at the hall']],
+    ];
   @endphp
 
   @include('partials.resident-sidebar')
 
-  <div class="main">
-    <div class="top-bar">
-      <h5 class="fw-bold mb-0">Request a Document</h5>
+  <main class="main">
+    <div class="page">
+      <header class="page-head">
+        <div>
+          <h1>Request a document</h1>
+          <p class="lead">Choose what you need. Each request is tracked in <a href="{{ url('/my-reports') }}">My reports</a>.</p>
+        </div>
+      </header>
+
+      <div class="doc-layout">
+        <div class="tile-grid doc-list">
+          @foreach ($docList as [$key, $desc, $needs])
+            <div class="tile doc" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#{{ $modalFor[$key] }}">
+              <span class="glyph c-{{ \App\Support\Look::document($key) }}"><i class="ti {{ $docTypes[$key]['icon'] }}"></i></span>
+              <div class="grow">
+                <div class="row-title">{{ $docTypes[$key]['name'] }}</div>
+                <div class="row-meta">{{ $desc }}</div>
+                <div class="needs">
+                  @foreach ($needs as $icon => $text)<span><i class="ti {{ $icon }}"></i>{{ $text }}</span>@endforeach
+                </div>
+                <span class="tile-link"><span>Start request</span><i class="ti ti-arrow-right"></i></span>
+              </div>
+            </div>
+          @endforeach
+        </div>
+
+        <aside class="panel how">
+          <div class="panel-head"><h2>How it works</h2></div>
+          <div class="how-step"><span class="n">1</span><div><b>Send the request</b><span class="hint">Fill in the short form and upload what it asks for.</span></div></div>
+          <div class="how-step"><span class="n">2</span><div><b>Wait for the update</b><span class="hint">Most documents are ready in 1 to 3 working days.</span></div></div>
+          <div class="how-step"><span class="n">3</span><div><b>Pick it up</b><span class="hint">Bring your ID to the barangay hall, weekdays 8 AM to 5 PM.</span></div></div>
+        </aside>
+      </div>
     </div>
-
-  <div class="page-wrap">
-    <h3 class="fw-bold mb-1">Request a Document</h3>
-    <p style="color: var(--ref-gray-text); font-size: 14px;" class="mb-4">
-      Choose the document you need. Each one asks for slightly different details.
-      You can follow every request on <a href="{{ url('/my-reports') }}">My Reports &amp; Status</a>.
-    </p>
-
-    <div class="row g-4">
-
-      <div class="col-md-6 col-lg-3">
-        <div class="doc-card">
-          <div class="doc-icon"><i class="ti ti-file-certificate"></i></div>
-          <div class="doc-title">Barangay Clearance</div>
-          <div class="doc-desc">Proof of no bad record, often needed for jobs or permits.</div>
-          <button class="btn-request" data-bs-toggle="modal" data-bs-target="#clearanceModal">Request Now</button>
-        </div>
-      </div>
-
-      <div class="col-md-6 col-lg-3">
-        <div class="doc-card">
-          <div class="doc-icon"><i class="ti ti-home-check"></i></div>
-          <div class="doc-title">Certificate of Residency</div>
-          <div class="doc-desc">Confirms you live in Barangay Alejal.</div>
-          <button class="btn-request" data-bs-toggle="modal" data-bs-target="#residencyModal">Request Now</button>
-        </div>
-      </div>
-
-      <div class="col-md-6 col-lg-3">
-        <div class="doc-card">
-          <div class="doc-icon"><i class="ti ti-heart-handshake"></i></div>
-          <div class="doc-title">Certificate of Indigency</div>
-          <div class="doc-desc">For aid, scholarships, or medical assistance requests.</div>
-          <button class="btn-request" data-bs-toggle="modal" data-bs-target="#indigencyModal">Request Now</button>
-        </div>
-      </div>
-
-      <div class="col-md-6 col-lg-3">
-        <div class="doc-card">
-          <div class="doc-icon"><i class="ti ti-briefcase"></i></div>
-          <div class="doc-title">Business Clearance</div>
-          <div class="doc-desc">Permission for a business to operate in the barangay.</div>
-          <button class="btn-request" data-bs-toggle="modal" data-bs-target="#businessModal">Request Now</button>
-        </div>
-      </div>
-
-      <div class="col-md-6 col-lg-3">
-        <div class="doc-card">
-          <div class="doc-icon"><i class="ti ti-vaccine"></i></div>
-          <div class="doc-title">Vaccination Scheduling</div>
-          <div class="doc-desc">Book a vaccination slot at the Barangay Health Center.</div>
-          <button class="btn-request" data-bs-toggle="modal" data-bs-target="#vaccinationModal">Request Now</button>
-        </div>
-      </div>
-
-      <div class="col-md-6 col-lg-3">
-        <div class="doc-card">
-          <div class="doc-icon"><i class="ti ti-id-badge-2"></i></div>
-          <div class="doc-title">Senior Citizen / PWD ID</div>
-          <div class="doc-desc">Apply for a Senior Citizen or PWD identification card.</div>
-          <button class="btn-request" data-bs-toggle="modal" data-bs-target="#seniorPwdModal">Request Now</button>
-        </div>
-      </div>
-
-    </div>
-  </div>
-  </div>
+  </main>
 
   {{--
     Each form posts to /request-document/{type} (Resident\DocumentRequestController@store),
@@ -135,7 +87,7 @@
 
   <!-- Barangay Clearance modal -->
   <div class="modal fade" id="clearanceModal" tabindex="-1" aria-labelledby="clearanceTitle">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="clearanceTitle">Barangay Clearance</h5>
@@ -154,12 +106,12 @@
             <div class="mb-3">
               <label class="form-label" for="clearanceId">Upload Valid ID</label>
               <input type="file" class="form-control" id="clearanceId" name="valid_id" accept="image/*" required>
-              <div class="file-hint">Photo of a government ID, up to 5 MB.</div>
+              <div class="file-hint">Photo of a government ID, up to 5 MB. @include('partials.id-check-notice')</div>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn" style="background: var(--ref-blue); color:#fff;">Submit Request</button>
+            <button type="button" class="btn btn-quiet" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Send request</button>
           </div>
         </form>
       </div>
@@ -168,7 +120,7 @@
 
   <!-- Certificate of Residency modal -->
   <div class="modal fade" id="residencyModal" tabindex="-1" aria-labelledby="residencyTitle">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="residencyTitle">Certificate of Residency</h5>
@@ -187,12 +139,12 @@
             <div class="mb-3">
               <label class="form-label" for="residencyId">Upload Valid ID</label>
               <input type="file" class="form-control" id="residencyId" name="valid_id" accept="image/*" required>
-              <div class="file-hint">Photo of a government ID, up to 5 MB.</div>
+              <div class="file-hint">Photo of a government ID, up to 5 MB. @include('partials.id-check-notice')</div>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn" style="background: var(--ref-blue); color:#fff;">Submit Request</button>
+            <button type="button" class="btn btn-quiet" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Send request</button>
           </div>
         </form>
       </div>
@@ -201,7 +153,7 @@
 
   <!-- Certificate of Indigency modal -->
   <div class="modal fade" id="indigencyModal" tabindex="-1" aria-labelledby="indigencyTitle">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="indigencyTitle">Certificate of Indigency</h5>
@@ -219,12 +171,12 @@
             <div class="mb-3">
               <label class="form-label" for="indigencyId">Upload Valid ID</label>
               <input type="file" class="form-control" id="indigencyId" name="valid_id" accept="image/*" required>
-              <div class="file-hint">Photo of a government ID, up to 5 MB.</div>
+              <div class="file-hint">Photo of a government ID, up to 5 MB. @include('partials.id-check-notice')</div>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn" style="background: var(--ref-blue); color:#fff;">Submit Request</button>
+            <button type="button" class="btn btn-quiet" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Send request</button>
           </div>
         </form>
       </div>
@@ -233,7 +185,7 @@
 
   <!-- Business Clearance modal -->
   <div class="modal fade" id="businessModal" tabindex="-1" aria-labelledby="businessTitle">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="businessTitle">Business Clearance</h5>
@@ -259,12 +211,12 @@
             <div class="mb-3">
               <label class="form-label" for="bizId">Upload Valid ID</label>
               <input type="file" class="form-control" id="bizId" name="valid_id" accept="image/*" required>
-              <div class="file-hint">Photo of a government ID, up to 5 MB.</div>
+              <div class="file-hint">Photo of a government ID, up to 5 MB. @include('partials.id-check-notice')</div>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn" style="background: var(--ref-blue); color:#fff;">Submit Request</button>
+            <button type="button" class="btn btn-quiet" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Send request</button>
           </div>
         </form>
       </div>
@@ -273,7 +225,7 @@
 
   <!-- Vaccination Scheduling modal -->
   <div class="modal fade" id="vaccinationModal" tabindex="-1" aria-labelledby="vaccinationTitle">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="vaccinationTitle">Vaccination Scheduling</h5>
@@ -332,8 +284,8 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn" style="background: var(--ref-blue); color:#fff;">Submit Request</button>
+            <button type="button" class="btn btn-quiet" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Send request</button>
           </div>
         </form>
       </div>
@@ -342,7 +294,7 @@
 
   <!-- Senior Citizen / PWD ID modal -->
   <div class="modal fade" id="seniorPwdModal" tabindex="-1" aria-labelledby="seniorPwdTitle">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="seniorPwdTitle">Senior Citizen / PWD ID</h5>
@@ -392,12 +344,12 @@
             <div class="mb-3">
               <label class="form-label" for="idValid">Upload Valid ID / Birth Certificate</label>
               <input type="file" class="form-control" id="idValid" name="valid_id" accept="image/*" required>
-              <div class="file-hint">Photo, up to 5 MB.</div>
+              <div class="file-hint">Photo, up to 5 MB. @include('partials.id-check-notice')</div>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn" style="background: var(--ref-blue); color:#fff;">Submit Request</button>
+            <button type="button" class="btn btn-quiet" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Send request</button>
           </div>
         </form>
       </div>
@@ -466,17 +418,23 @@
       });
     });
 
-    // A form came back with errors: reopen it
+    // Rows open their form with Enter or Space too
+    document.querySelectorAll('.doc').forEach(row => row.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); }
+    }));
+
+    // A form came back with errors: reopen it. Otherwise a link like
+    // /request-document#vaccination (from Services) opens that form.
+    const hashModal = @json($modalFor)[location.hash.slice(1)];
     @if (old('_doc') && isset($modalFor[old('_doc')]))
       new bootstrap.Modal(document.getElementById(@json($modalFor[old('_doc')]))).show();
     @elseif ($preEvent)
       // Came from "Pre-register" on the calendar
       new bootstrap.Modal(document.getElementById('vaccinationModal')).show();
+    @else
+      if (hashModal) new bootstrap.Modal(document.getElementById(hashModal)).show();
     @endif
   </script>
 
-  <link href="{{ asset('css/pabarang.css') }}" rel="stylesheet">
-  <script src="{{ asset('js/pabarang.js') }}"></script>
-  {{-- pb-doc-forms.js removed: the forms now post to the server. Add it back only if it does more than the old demo submit. --}}
 </body>
 </html>

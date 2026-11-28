@@ -6,30 +6,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  @include('partials.favicon')
   <meta charset="UTF-8">
   <title>Calendar - Tugon Admin</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.51.0/dist/tabler-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 
   <style>
     :root {
-      --ref-blue: #4F5FE0; --ref-navy-text: #1E2340; --ref-gray-text: #6B7280;
-      --ref-bg: #F5F6FA; --ref-border: #E4E6EF; --ref-red: #D64545;
+      --ref-blue: #007F94; --ref-navy-text: #13292F; --ref-gray-text: #6A7476;
+      --ref-bg: #F5F6FA; --ref-border: #E2E8E9; --ref-red: #D64545;
     }
-    body { font-family: 'Lato', sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); margin: 0; }
+    body { font-family: 'Host Grotesk', 'Segoe UI', Arial, sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); margin: 0; }
 
     .admin-layout { display: flex; min-height: 100vh; }
-    .admin-sidebar { width: 250px; background: #1E2340; padding: 24px 18px; flex-shrink: 0; }
+    .admin-sidebar { width: 250px; background: #13292F; padding: 24px 18px; flex-shrink: 0; }
     .admin-sidebar .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; padding: 0 6px; }
     .admin-sidebar .brand-logo-lg { width: 34px; height: 34px; border-radius: 50%; background: var(--ref-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
     .admin-sidebar .brand-name { color: #fff; font-size: 15px; font-weight: 700; }
-    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #7A80A8; padding: 10px 12px 6px; }
-    .sidebar-link { display: flex; align-items: center; gap: 10px; color: #C4C8E8; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 2px; }
+    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #6D8891; padding: 10px 12px 6px; }
+    .sidebar-link { display: flex; align-items: center; gap: 10px; color: #BACFD6; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 2px; }
     .sidebar-link i { font-size: 17px; }
     .sidebar-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
     .sidebar-link.active { background: var(--ref-blue); color: #fff; }
@@ -44,11 +45,11 @@
     .legend span { display: inline-flex; align-items: center; gap: 6px; }
     .legend i.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
     .btn-add { background: var(--ref-blue); color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 600; font-size: 13.5px; }
-    .btn-add:hover { background: #3E4DCB; color: #fff; }
+    .btn-add:hover { background: #006C7D; color: #fff; }
 
     .cal-card { background: #fff; border: 1px solid var(--ref-border); border-radius: 14px; padding: 18px; }
-    .fc { --fc-border-color: var(--ref-border); --fc-today-bg-color: #EEF0FD; --fc-button-bg-color: #fff; --fc-button-border-color: var(--ref-border);
-          --fc-button-text-color: var(--ref-navy-text); --fc-button-hover-bg-color: #F1F3FE; --fc-button-hover-border-color: var(--ref-blue);
+    .fc { --fc-border-color: var(--ref-border); --fc-today-bg-color: #EAF3F5; --fc-button-bg-color: #fff; --fc-button-border-color: var(--ref-border);
+          --fc-button-text-color: var(--ref-navy-text); --fc-button-hover-bg-color: #EEF5F7; --fc-button-hover-border-color: var(--ref-blue);
           --fc-button-active-bg-color: var(--ref-blue); --fc-button-active-border-color: var(--ref-blue); font-size: 13px; }
     .fc .fc-button-primary:not(:disabled).fc-button-active { color: #fff; }
     .fc .fc-toolbar-title { font-size: 18px; font-weight: 800; }
@@ -69,20 +70,20 @@
     .fc .fc-daygrid-day-frame { min-height: 96px; }
     .fc .fc-daygrid-day-top { flex-direction: row; padding: 6px 6px 0; }
     .fc .fc-daygrid-day-number { font-size: 12.5px; font-weight: 700; color: var(--ref-navy-text) !important; width: 26px; height: 26px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
-    .fc .fc-day-other .fc-daygrid-day-number { color: #C2C6D6 !important; font-weight: 600; }
-    .fc .fc-day-today { background: #F6F7FE !important; }
+    .fc .fc-day-other .fc-daygrid-day-number { color: #BEC9CC !important; font-weight: 600; }
+    .fc .fc-day-today { background: #F4F8FA !important; }
     .fc .fc-day-today .fc-daygrid-day-number { background: var(--ref-blue); color: #fff !important; }
     .fc .fc-daygrid-event { margin: 2px 4px 0; font-size: 12px; }
     .fc .fc-daygrid-block-event .fc-event-title { font-weight: 600; padding: 1px 2px; }
     .fc .fc-daygrid-dot-event { color: var(--ref-navy-text) !important; border-radius: 6px; }
-    .fc .fc-daygrid-dot-event:hover { background: #F1F3FE; }
+    .fc .fc-daygrid-dot-event:hover { background: #EEF5F7; }
     .fc .fc-daygrid-dot-event .fc-event-time { font-weight: 600; color: var(--ref-gray-text); }
     .fc .fc-daygrid-dot-event .fc-event-title { font-weight: 600; }
     .fc .fc-daygrid-more-link { font-size: 11.5px; font-weight: 700; color: var(--ref-blue) !important; padding-left: 4px; }
     .fc .fc-button { font-size: 13px; font-weight: 600; padding: 6px 12px; box-shadow: none !important; }
     .fc .fc-button-primary:not(:disabled):hover { color: var(--ref-blue); }
     .fc .fc-list-day-cushion { background: #FAFAFD !important; }
-    .fc .fc-list-event:hover td { background: #F6F7FE; }
+    .fc .fc-list-event:hover td { background: #F4F8FA; }
     .fc .fc-list-event-title { font-weight: 600; }
     .fc .fc-timegrid-slot-label-cushion, .fc .fc-timegrid-axis-cushion { font-size: 11.5px; color: var(--ref-gray-text); }
   </style>
@@ -441,8 +442,6 @@
     }
   </script>
 
-  <link href="{{ asset('css/pabarang.css') }}?v=5" rel="stylesheet">
-  <link href="{{ asset('css/pabarang-admin.css') }}?v=5" rel="stylesheet">
-  <link href="{{ asset('css/admin-static.css') }}?v=5" rel="stylesheet">
+  <link href="{{ asset('css/pabarang.css') }}?v={{ @filemtime(public_path('css/pabarang.css')) }}" rel="stylesheet">
 </body>
 </html>

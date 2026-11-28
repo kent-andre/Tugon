@@ -37,7 +37,7 @@ class StrongPassword
     {
         return [
             'password.confirmed' => 'The two passwords do not match.',
-            'password.min'       => 'Use at least 8 characters.',
+            'password.min' => 'Use at least 8 characters.',
         ];
     }
 
@@ -47,6 +47,10 @@ class StrongPassword
     {
         $out = [];
         foreach ($personal as $value) {
+            // Raw form input can be a list; validation refuses that field on its own
+            if (! is_scalar($value)) {
+                continue;
+            }
             $value = mb_strtolower(trim((string) $value));
             if ($value === '') {
                 continue;

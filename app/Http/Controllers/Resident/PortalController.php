@@ -12,6 +12,7 @@ use App\Models\ResidentPopup;
 use App\Support\Current;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\View\View;
 
 /**
  * Resident pages that only READ data: home, announcements, officials,
@@ -28,35 +29,39 @@ class PortalController extends Controller
 
         $mine = $this->myConcerns($rid);
         $stats = [
-            'total'    => $mine->count(),
-            'pending'  => $mine->where('bucket', 'pending')->count(),
+            'total' => $mine->count(),
+            'pending' => $mine->where('bucket', 'pending')->count(),
             'progress' => $mine->where('bucket', 'progress')->count(),
             'resolved' => $mine->where('bucket', 'resolved')->count(),
         ];
 
         // Latest 3 things this resident filed (documents + concerns).
         $docs = DocumentRequest::where('resident_id', $rid)->latest()->take(3)->get()->map(fn ($d) => [
-            'title'  => $d->typeName() . ' (' . $d->summary . ')',
+            'title' => $d->typeName().' ('.$d->summary.')',
             'status' => $d->status,
-            'label'  => ($d->type === 'vaccination' && $d->status === 'ready') ? 'Scheduled' : self::docLabel($d->status),
-            'meta'   => 'Requested ' . $d->created_at->format('M j'),
-            'at'     => $d->created_at,
+            'label' => ($d->type === 'vaccination' && $d->status === 'ready') ? 'Scheduled' : self::docLabel($d->status),
+            'meta' => 'Requested '.$d->created_at->format('M j'),
+            'at' => $d->created_at,
         ]);
         $concerns = $mine->take(3)->map(fn ($c) => [
-            'title'  => $c['title'],
+            'title' => $c['title'],
             'status' => $c['bucket'],
-            'label'  => $c['label'],
-            'meta'   => 'Filed ' . $c['filed']->format('M j'),
-            'at'     => $c['filed'],
+            'label' => $c['label'],
+            'meta' => 'Filed '.$c['filed']->format('M j'),
+            'at' => $c['filed'],
         ]);
         $recent = $docs->concat($concerns)->sortByDesc('at')->take(3)->values();
 
         $news = Announcement::forDisplay()->take(3)->get();
 
+        // Welcome tour: on the first visit to Home (stored per account), or replayed from Settings with ?tour=1.
+        $showTour = request()->boolean('tour') || (bool) Current::resident()?->needsTour();
+
         // Popup: once per login session; an edited popup counts as new.
+        // While the tour runs the popup waits, so it is not marked as seen; it shows on the next visit to Home.
         $popup = ResidentPopup::current();
         $showPopup = null;
-        if ($popup->enabled && session('popup_seen') !== $popup->version()) {
+        if (! $showTour && $popup->enabled && session('popup_seen') !== $popup->version()) {
             $showPopup = $popup;
             session(['popup_seen' => $popup->version()]);
         }
@@ -67,23 +72,31 @@ class PortalController extends Controller
                 ->orWhere('ends_at', '>=', now()->startOfDay()))
             ->orderBy('starts_at')->take(5)->get();
 
-        return view('resident.home', compact('stats', 'recent', 'news', 'showPopup', 'upcoming'));
+        return view('resident.home', compact('stats', 'recent', 'news', 'showPopup', 'upcoming', 'showTour'));
     }
 
     public function announcements()
     {
         return view('resident.announcements', [
             'announcements' => Announcement::forDisplay()->get(),
-            'categories'    => config('pabarang.announcement_categories'),
+            'categories' => config('pabarang.announcement_categories'),
         ]);
     }
 
     public function officials()
     {
         return view('resident.officials', [
-            'officials'   => Official::ordered()->get()->groupBy('group'),
+            'officials' => Official::ordered()->get()->groupBy('group'),
             'groupLabels' => config('pabarang.official_groups'),
         ]);
+    }
+
+    /**
+     * The signed-in resident's own registration record (read-only).
+     */
+    public function profile(): View
+    {
+        return view('resident.profile', ['resident' => Current::resident()]);
     }
 
     public function myReports()
@@ -95,16 +108,6 @@ class PortalController extends Controller
         $myConcerns = $this->myConcerns($rid);
 
         return view('resident.my-reports', compact('myDocs', 'myConcerns'));
-    }
-
-    /**
-     * The Transparency Dashboard moved to the public landing page (Nov 8).
-     * Old links and bookmarks to /transparency land on that section instead.
-     * The totals now come from App\Support\TransparencyStats.
-     */
-    public function transparency()
-    {
-        return redirect(url('/') . '#transparency');
     }
 
     // ------------------------------------------------------------------
@@ -123,19 +126,19 @@ class PortalController extends Controller
         $labels = ['pending' => 'Pending', 'review' => 'Reviewed', 'progress' => 'In Progress', 'blotter' => 'Referred to Blotter', 'resolved' => 'Resolved', 'rejected' => 'Rejected'];
 
         return Concern::where('resident_id', $rid)->latest()->get()->map(fn ($c) => [
-            'id'       => $c->id,
-            'ref'      => $c->tracking_code ?: ('#' . $c->id),
+            'id' => $c->id,
+            'ref' => $c->tracking_code ?: ('#'.$c->id),
             // No title column: the first part of the description stands in for it
-            'title'    => $c->description ? mb_strimwidth($c->description, 0, 60, '...') : (string) $c->category,
+            'title' => $c->description ? mb_strimwidth($c->description, 0, 60, '...') : (string) $c->category,
             'category' => (string) $c->category,
-            'zone'     => (string) $c->purok,
-            'status'   => $c->status,
-            'filter'   => $c->status === 'review' ? 'review' : (self::BUCKET[$c->status] ?? 'progress'),
-            'bucket'   => self::BUCKET[$c->status] ?? 'progress',
-            'label'    => $labels[$c->status] ?? ucfirst((string) $c->status),
-            'filed'    => $c->created_at,
-            'changed'  => $c->resolved_at ?? $c->updated_at,
-            'note'     => $c->public_update ?: null,
+            'zone' => (string) $c->purok,
+            'status' => $c->status,
+            'filter' => $c->status === 'review' ? 'review' : (self::BUCKET[$c->status] ?? 'progress'),
+            'bucket' => self::BUCKET[$c->status] ?? 'progress',
+            'label' => $labels[$c->status] ?? ucfirst((string) $c->status),
+            'filed' => $c->created_at,
+            'changed' => $c->resolved_at ?? $c->updated_at,
+            'note' => $c->public_update ?: null,
         ]);
     }
 
@@ -143,6 +146,7 @@ class PortalController extends Controller
     {
         static $cols = null;
         $cols ??= Schema::getColumnListing((new Concern)->getTable());
+
         return in_array($col, $cols, true);
     }
 

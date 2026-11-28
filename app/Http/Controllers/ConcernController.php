@@ -28,24 +28,24 @@ class ConcernController extends Controller
         $signedIn = (bool) session('resident_logged_in');
 
         $data = $request->validate([
-            'category'      => ['required', 'in:Crime/Safety,Environment,Infrastructure,Water Supply,Streetlights,Noise,Other'],
-            'description'   => ['required', 'string', 'max:1000'],
-            'purok'         => ['required', 'in:Purok 1,Purok 2,Purok 3,Purok 4,Purok 5'],
+            'category' => ['required', 'in:Crime/Safety,Environment,Infrastructure,Water Supply,Streetlights,Noise,Other'],
+            'description' => ['required', 'string', 'max:1000'],
+            'purok' => ['required', Rule::in(config('pabarang.puroks'))],
             'reporter_name' => ['nullable', 'string', 'max:255'],
             // Optional for anonymous reports (officials can only follow up if one is given)
             // and for signed-in residents (taken from their account below).
-            'contact'       => [Rule::requiredIf(! $anonymous && ! $signedIn), 'nullable', 'string', 'max:255'],
-            'latitude'      => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude'     => ['nullable', 'numeric', 'between:-180,180'],
+            'contact' => [Rule::requiredIf(! $anonymous && ! $signedIn), 'nullable', 'string', 'max:255'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             // How sure the phone was, in meters, and whether the resident moved the pin by hand
             'location_accuracy' => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'location_adjusted' => ['nullable', 'boolean'],
             // Listed types only: no SVG (it can carry scripts)
-            'evidence'      => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'data_consent'  => ['accepted'],
+            'evidence' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'data_consent' => ['accepted'],
         ], [
             'contact.required' => 'Please give a contact number or email, or tick Anonymous.',
-            'evidence.mimes'   => 'The photo must be a JPG, PNG or WebP image.',
+            'evidence.mimes' => 'The photo must be a JPG, PNG or WebP image.',
         ]);
 
         // A signed-in resident's named report is linked to their account (shown in My Reports).
@@ -67,16 +67,16 @@ class ConcernController extends Controller
         try {
             $concern = ConcernStore::create([
                 'tracking_code' => $this->makeCode(),
-                'category'      => $data['category'],
-                'description'   => $data['description'],
-                'purok'         => $data['purok'],
+                'category' => $data['category'],
+                'description' => $data['description'],
+                'purok' => $data['purok'],
                 'reporter_name' => $reporterName,
-                'contact'       => $contact,
-                'is_anonymous'  => $anonymous,
-                'latitude'      => $data['latitude'] ?? null,
-                'longitude'     => $data['longitude'] ?? null,
+                'contact' => $contact,
+                'is_anonymous' => $anonymous,
+                'latitude' => $data['latitude'] ?? null,
+                'longitude' => $data['longitude'] ?? null,
                 'evidence_path' => $evidencePath,
-                'resident_id'   => $residentId,
+                'resident_id' => $residentId,
             ]);
         } catch (Throwable $e) {
             // Don't leave a photo on disk with no report
@@ -93,8 +93,8 @@ class ConcernController extends Controller
             ]);
         }
 
-        // Flags suspicious photos for admin review after the response is sent; never rejects
-        CheckConcernPhoto::dispatchAfterResponse($concern['tracking_code']);
+        // Flags suspicious photos for admin review on the queue, so the resident never waits; never rejects
+        CheckConcernPhoto::dispatch($concern['tracking_code']);
 
         return response()->json(['tracking_code' => $concern['tracking_code']], 201);
     }
@@ -127,7 +127,7 @@ class ConcernController extends Controller
             for ($i = 0; $i < 6; $i++) {
                 $suffix .= $chars[random_int(0, strlen($chars) - 1)];
             }
-            $code = 'PB-' . now()->year . '-' . $suffix;
+            $code = 'PB-'.now()->year.'-'.$suffix;
         } while (ConcernStore::codeExists($code));
 
         return $code;

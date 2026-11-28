@@ -13,10 +13,10 @@ class Event extends Model
     ];
 
     protected $casts = [
-        'starts_at'              => 'datetime',
-        'ends_at'                => 'datetime',
-        'all_day'                => 'boolean',
-        'is_public'              => 'boolean',
+        'starts_at' => 'datetime',
+        'ends_at' => 'datetime',
+        'all_day' => 'boolean',
+        'is_public' => 'boolean',
         'allows_preregistration' => 'boolean',
     ];
 
@@ -40,7 +40,7 @@ class Event extends Model
 
     public function color(): string
     {
-        return config("pabarang.event_categories.{$this->category}.color", '#4F5FE0');
+        return config("pabarang.event_categories.{$this->category}.color", '#007F94');
     }
 
     /** Residents may pre-register only for a public, upcoming Health event that allows it. */
@@ -57,16 +57,18 @@ class Event extends Model
         $e = $this->ends_at;
         if ($this->all_day) {
             if (! $e || $e->isSameDay($s)) {
-                return $s->format('D, M j, Y') . ' (whole day)';
+                return $s->format('D, M j, Y').' (whole day)';
             }
-            return $s->format('M j') . ' to ' . $e->format('M j, Y') . ' (whole day)';
+
+            return $s->format('M j').' to '.$e->format('M j, Y').' (whole day)';
         }
         if (! $e) {
             return $s->format('D, M j, Y, g:i A');
         }
+
         return $e->isSameDay($s)
-            ? $s->format('D, M j, Y, g:i A') . ' to ' . $e->format('g:i A')
-            : $s->format('M j, g:i A') . ' to ' . $e->format('M j, Y, g:i A');
+            ? $s->format('D, M j, Y, g:i A').' to '.$e->format('g:i A')
+            : $s->format('M j, g:i A').' to '.$e->format('M j, Y, g:i A');
     }
 
     /**
@@ -82,27 +84,27 @@ class Event extends Model
         $color = $this->color();
 
         return [
-            'id'              => 'e' . $this->id,
-            'title'           => $this->title,
-            'start'           => $this->all_day ? $this->starts_at->toDateString() : $this->starts_at->format('Y-m-d\TH:i:s'),
-            'end'             => $end ? ($this->all_day ? $end->toDateString() : $end->format('Y-m-d\TH:i:s')) : null,
-            'allDay'          => $this->all_day,
+            'id' => 'e'.$this->id,
+            'title' => $this->title,
+            'start' => $this->all_day ? $this->starts_at->toDateString() : $this->starts_at->format('Y-m-d\TH:i:s'),
+            'end' => $end ? ($this->all_day ? $end->toDateString() : $end->format('Y-m-d\TH:i:s')) : null,
+            'allDay' => $this->all_day,
             'backgroundColor' => $color,
-            'borderColor'     => $color,
-            'extendedProps'   => array_filter([
-                'kind'         => 'event',
-                'eventId'      => $this->id,
-                'category'     => $this->category,
+            'borderColor' => $color,
+            'extendedProps' => array_filter([
+                'kind' => 'event',
+                'eventId' => $this->id,
+                'category' => $this->category,
                 'categoryLabel' => $this->label(),
-                'location'     => (string) $this->location,
-                'description'  => (string) $this->description,
-                'when'         => $this->whenText(),
-                'isPublic'     => $forAdmin ? $this->is_public : null,
-                'prereg'       => $this->allows_preregistration,
-                'preregUrl'    => $this->canPreregister() ? url('/request-document?event=' . $this->id) : null,
+                'location' => (string) $this->location,
+                'description' => (string) $this->description,
+                'when' => $this->whenText(),
+                'isPublic' => $forAdmin ? $this->is_public : null,
+                'prereg' => $this->allows_preregistration,
+                'preregUrl' => $this->canPreregister() ? url('/request-document?event='.$this->id) : null,
                 // raw values for the admin edit form
-                'rawStart'     => $forAdmin ? $this->starts_at->format($this->all_day ? 'Y-m-d' : 'Y-m-d\TH:i') : null,
-                'rawEnd'       => $forAdmin && $this->ends_at ? $this->ends_at->format($this->all_day ? 'Y-m-d' : 'Y-m-d\TH:i') : null,
+                'rawStart' => $forAdmin ? $this->starts_at->format($this->all_day ? 'Y-m-d' : 'Y-m-d\TH:i') : null,
+                'rawEnd' => $forAdmin && $this->ends_at ? $this->ends_at->format($this->all_day ? 'Y-m-d' : 'Y-m-d\TH:i') : null,
             ], fn ($v) => $v !== null),
         ];
     }

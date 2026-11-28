@@ -1,342 +1,262 @@
+@php
+  // Data: Resident\PortalController@home. $stats counts this resident's own concerns.
+  $upcomingJson = $upcoming->map->toCalendarArray(false)->values();
+  $hour = (int) now()->format('G');
+  $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
+  $open = ($stats['pending'] ?? 0) + ($stats['progress'] ?? 0);
+  $tagFor = ['pending' => 'pending', 'processing' => 'progress', 'progress' => 'progress', 'review' => 'review',
+             'ready' => 'ready', 'completed' => 'resolved', 'resolved' => 'resolved', 'rejected' => 'rejected'];
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Dashboard - Tugon</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="{{ asset('css/pabarang.css') }}" rel="stylesheet">
-  <script src="{{ asset('js/pabarang.js') }}"></script>
+  @include('partials.resident-head', ['title' => 'Home'])
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
-
   <style>
-    :root {
-      --ref-blue: #4F5FE0; --ref-navy-text: #1E2340; --ref-bg: #F5F6FA;
-      --ref-border: #E4E6EF; --ref-gray-text: #6B7280;
+    /* Navy header with the greeting and this resident's numbers */
+    .hero { position: relative; overflow: hidden; background: var(--navy); color: #fff; border-radius: 14px; margin-bottom: 24px; }
+    .hero-top { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 28px 28px 22px; }
+    .hero-top > div:first-child { flex: 1 1 340px; min-width: 0; }
+    .hero .eyebrow { font-size: 13px; font-weight: 600; color: #B5CBD0; margin-bottom: 4px; }
+    .hero h1 { color: #fff; font-size: 2rem; font-weight: 800; margin: 0 0 6px; line-height: 1.15; letter-spacing: -0.022em; }
+    .hero p { margin: 0; color: #D3DFE2; font-size: 15.5px; }
+    .hero p a { color: #fff; font-weight: 600; }
+    .hero .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hero .btn-white { --bs-btn-bg: #fff; --bs-btn-border-color: #fff; --bs-btn-color: var(--navy); --bs-btn-hover-bg: #E4EDEE; --bs-btn-hover-border-color: #E4EDEE; --bs-btn-hover-color: var(--navy); --bs-btn-active-bg: #E4EDEE; --bs-btn-active-color: var(--navy); }
+    .hero .btn-ghost { --bs-btn-bg: rgba(255,255,255,.08); --bs-btn-border-color: rgba(255,255,255,.22); --bs-btn-color: #fff; --bs-btn-hover-bg: rgba(255,255,255,.16); --bs-btn-hover-border-color: rgba(255,255,255,.3); --bs-btn-hover-color: #fff; --bs-btn-active-bg: rgba(255,255,255,.16); --bs-btn-active-color: #fff; }
+    /* Faint map contour lines behind the header, same as the landing page */
+    .hero::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .08;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='xMidYMid slice' fill='none' stroke='white' stroke-width='1.2' vector-effect='non-scaling-stroke'%3E%3Cpath d='M300 40c40 0 70 30 64 62s-44 48-80 40-52-36-44-64 24-38 60-38z'/%3E%3Cpath d='M300 14c58 0 98 40 90 86s-62 72-112 60-78-50-66-92 34-54 88-54z'/%3E%3Cpath d='M296-12c76 0 128 52 118 112s-82 96-146 80-104-66-88-120 40-72 116-72z'/%3E%3Cpath d='M290-40c96 0 160 66 146 140s-104 122-182 100-130-84-110-150 50-90 146-90z'/%3E%3Cpath d='M60 250c30-6 56 10 54 30s-30 32-56 26-38-24-30-38 12-14 32-18z'/%3E%3Cpath d='M56 222c46-8 86 16 82 50s-48 54-90 44-60-40-48-64 20-24 56-30z'/%3E%3Cpath d='M50 190c62-10 116 22 110 70s-66 76-122 62-82-56-64-90 26-34 76-42z'/%3E%3C/svg%3E") center / cover no-repeat;
     }
-    body { font-family: 'Host Grotesk', sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); }
-    .main { margin-left: 250px; padding: 28px 32px; }
+    .greet { display: flex; align-items: center; gap: 18px; }
+    .seal { width: 68px; height: 68px; border-radius: 50%; background: #fff; padding: 2px; flex-shrink: 0; box-shadow: 0 0 0 3px rgba(255,255,255,.18); }
+    .seal img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    .stats { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgba(255,255,255,.12); }
+    .stat { padding: 16px 28px 14px; color: #fff; text-decoration: none; }
+    .stat + .stat { border-left: 1px solid rgba(255,255,255,.12); }
+    .stat:hover { background: rgba(255,255,255,.05); color: #fff; }
+    .stat .n { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .stat .l { font-size: 13.5px; font-weight: 500; color: #B5CBD0; display: flex; align-items: center; gap: 7px; margin-top: 4px; }
+    /* Status bar: each segment is as wide as its count */
+    .statusbar { position: relative; display: flex; height: 6px; background: rgba(255,255,255,.1); }
+    .statusbar span { transition: flex-grow .4s ease-out; }
 
-    /* Bento grid: 3 columns. Overview on top, calendar in the middle,
-       requests and news at the bottom. */
-    .bento {
-      display: grid; gap: 18px;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-template-areas:
-        "identity identity actions"
-        "calendar calendar upcoming"
-        "requests news     news";
+    .home-grid {
+      display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start;
+      grid-template-areas: "cal up" "news recent";
     }
-    .card-b { background: #fff; border: 1px solid var(--ref-border); border-radius: 12px; padding: 24px; min-width: 0; }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .card-head h2 { font-size: 17px; font-weight: 800; margin: 0; }
-    .card-head a { font-size: 13px; color: var(--ref-blue); font-weight: 600; text-decoration: none; }
-
-    /* Identity + my concern numbers */
-    /* Greeting with the seal, then this resident's concern counts */
-    .b-identity { grid-area: identity; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
-    .greet-row { display: flex; align-items: center; gap: 18px; }
-    .seal { width: 76px; height: 76px; border-radius: 50%; background: #fff; border: 2px solid #2F9E6B; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
-    .seal img { width: 100%; height: 100%; object-fit: cover; }
-    .seal i { font-size: 32px; display: none; }
-    .greet-date { font-size: 13px; color: var(--ref-gray-text); }
-    .greet { font-size: 1.7rem; font-weight: 800; margin: 2px 0 2px; line-height: 1.15; }
-    .greet-place { font-size: 14px; color: var(--ref-gray-text); }
-    .greet-note { margin: 0; font-size: 14.5px; padding: 12px 14px; border-left: 3px solid #2F9E6B; background: var(--ref-bg); border-radius: 0 8px 8px 0; }
-    .greet-note a { color: var(--ref-blue); font-weight: 700; text-decoration: none; }
-    .greet-note a:hover { text-decoration: underline; }
-    .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .stat-tile { display: block; background: var(--ref-bg); border: 1px solid transparent; border-radius: 10px; padding: 14px 16px; text-decoration: none; color: inherit; transition: border-color .15s; }
-    .stat-tile:hover { border-color: var(--ref-blue); color: inherit; }
-    .stat-tile .n { font-size: 28px; font-weight: 800; line-height: 1; }
-    .stat-tile .l { font-size: 13px; color: var(--ref-gray-text); margin-top: 6px; display: flex; align-items: center; gap: 6px; }
-    .stat-tile .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-    @media (max-width: 575.98px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .greet { font-size: 1.4rem; } .seal { width: 60px; height: 60px; } }
-
-    /* Quick actions */
-    .b-actions { grid-area: actions; }
-    .action-tile { border: 1px solid var(--ref-border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
-    .action-tile:last-child { margin-bottom: 0; }
-    .action-tile:hover { border-color: var(--ref-blue); }
-    .action-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
-    .action-tile .t { font-size: 14.5px; font-weight: 700; }
-    .action-tile .d { font-size: 12px; color: var(--ref-gray-text); }
-    .action-tile .arrow { margin-left: auto; color: var(--ref-gray-text); }
-
-    /* Calendar + upcoming */
-    .b-calendar { grid-area: calendar; }
-    .b-upcoming { grid-area: upcoming; }
-    .up-item { display: flex; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--ref-border); cursor: pointer; border-radius: 8px; }
-    .up-item:last-child { border-bottom: none; }
-    .up-item:hover, .up-item:focus { background: #F6F7FD; outline: none; }
-    .up-date { width: 46px; flex-shrink: 0; text-align: center; border-radius: 8px; padding: 4px 0; color: #fff; }
-    .up-date .m { font-size: 11px; font-weight: 700; }
-    .up-date .d { font-size: 18px; font-weight: 800; line-height: 1.1; }
-    .up-title { font-size: 14px; font-weight: 700; }
-    .up-meta { font-size: 12px; color: var(--ref-gray-text); }
-    .up-tag { font-size: 10.5px; font-weight: 700; color: #1E7A34; background: #E1F5E4; border-radius: 8px; padding: 1px 7px; }
-    .empty-note { font-size: 13.5px; color: var(--ref-gray-text); margin: 0; }
-
-    /* My requests */
-    .b-requests { grid-area: requests; }
-    .req-row { display: block; border: 1px solid var(--ref-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; text-decoration: none; color: inherit; }
-    .req-row:last-child { margin-bottom: 0; }
-    .req-row:hover { border-color: var(--ref-blue); }
-    .req-title { font-weight: 700; font-size: 14px; }
-    .req-meta { font-size: 12px; color: var(--ref-gray-text); margin-top: 4px; }
-    .status-pill { font-size: 11.5px; padding: 3px 10px; border-radius: 10px; font-weight: 600; white-space: nowrap; }
-    .status-pending { background: #FDF1D8; color: #92650C; }
-    .status-processing, .status-progress { background: #E7EAFD; color: #5b52f5; }
-    .status-ready { background: #DBF3F0; color: #0B6B63; }
-    .status-completed, .status-resolved { background: #E1F5E4; color: #1E7A34; }
-    .status-rejected { background: #FDE8E8; color: #D64545; }
-
-    /* News */
-    .b-news { grid-area: news; }
-    .news-card { display: block; height: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--ref-border); text-decoration: none; color: inherit; background: #fff; }
-    .news-card:hover { border-color: var(--ref-blue); }
-    .news-card img { width: 100%; height: 120px; object-fit: cover; }
-    .news-tag { font-size: 11.5px; font-weight: 700; color: var(--ref-blue); letter-spacing: 0.04em; padding: 10px 12px 2px; display: block; }
-    .news-title { font-size: 13.5px; font-weight: 700; padding: 0 12px 2px; }
-    .news-date { font-size: 12px; color: var(--ref-gray-text); padding: 0 12px 12px; }
-
-    /* FullCalendar look (same as the Calendar page) */
-    .fc { --fc-border-color: var(--ref-border); --fc-today-bg-color: #F6F7FE; --fc-button-bg-color: #fff; --fc-button-border-color: var(--ref-border);
-          --fc-button-text-color: var(--ref-navy-text); --fc-button-hover-bg-color: #F1F3FE; --fc-button-hover-border-color: var(--ref-blue);
-          --fc-button-active-bg-color: var(--ref-blue); --fc-button-active-border-color: var(--ref-blue); font-size: 13px; }
-    .fc a { color: inherit !important; text-decoration: none !important; }
-    .fc .fc-toolbar-title { font-size: 16px; font-weight: 800; }
-    .fc .fc-button { font-size: 12.5px; font-weight: 600; padding: 5px 10px; box-shadow: none !important; }
-    .fc .fc-button-primary:not(:disabled).fc-button-active { color: #fff; }
-    .fc .fc-scrollgrid { border-radius: 10px; overflow: hidden; }
-    .fc .fc-col-header-cell { background: #FAFAFD; }
-    .fc .fc-col-header-cell-cushion { display: block; padding: 8px 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ref-gray-text) !important; }
-    .fc .fc-daygrid-day-frame { min-height: 72px; }
-    .fc .fc-daygrid-day-top { flex-direction: row; padding: 5px 5px 0; }
-    .fc .fc-daygrid-day-number { font-size: 12px; font-weight: 700; color: var(--ref-navy-text) !important; width: 24px; height: 24px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
-    .fc .fc-day-other .fc-daygrid-day-number { color: #C2C6D6 !important; font-weight: 600; }
-    .fc .fc-day-today .fc-daygrid-day-number { background: var(--ref-blue); color: #fff !important; }
-    .fc .fc-event { cursor: pointer; border-radius: 6px; }
-    .fc .fc-daygrid-event { margin: 2px 3px 0; font-size: 11.5px; }
-    .fc .fc-daygrid-block-event .fc-event-title { font-weight: 600; padding: 1px 2px; }
-    .fc .fc-daygrid-dot-event { color: var(--ref-navy-text) !important; }
-    .fc .fc-daygrid-more-link { font-size: 11px; font-weight: 700; color: var(--ref-blue) !important; }
-    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--ref-gray-text); margin-top: 10px; }
-    .legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .legend i.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-
-    .detail-list { display: grid; grid-template-columns: 80px 1fr; gap: 6px 12px; font-size: 14px; margin: 0; }
-    .detail-list dt { color: var(--ref-gray-text); font-weight: 600; }
-    .detail-list dd { margin: 0; white-space: pre-line; }
-    .announce-modal-img { width: 100%; height: 220px; object-fit: cover; border-radius: 10px; margin-bottom: 16px; }
-    .announce-modal-tag { font-size: 12px; font-weight: 700; color: var(--ref-blue); letter-spacing: 0.04em; }
-
-    /* Tablet: 2 columns. Phone: 1 column, upcoming list before the calendar. */
-    @media (max-width: 1199.98px) {
-      .bento { grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-areas: "identity identity" "actions upcoming" "calendar calendar" "requests requests" "news news"; }
+    .a-cal { grid-area: cal; padding: 16px 20px 18px; }
+    .a-up { grid-area: up; }
+    .a-news { grid-area: news; }
+    .a-recent { grid-area: recent; }
+    .home-grid .panel + .panel { margin-top: 0; }
+    .a-cal .legend { margin-top: 12px; }
+    .a-recent .row-item { align-items: flex-start; }
+    .a-recent .row-title { white-space: normal; overflow: visible; margin-top: 4px; }
+    .fc .fc-daygrid-day-frame { min-height: 74px; }
+    .fc .fc-toolbar.fc-header-toolbar { margin-bottom: 12px; }
+    .news { display: flex; gap: 14px; padding: 14px 20px; color: inherit; text-decoration: none; }
+    .news + .news { border-top: 1px solid var(--line); }
+    .news:hover { background: var(--surface-2); color: inherit; }
+    .news-title { font-size: 15px; font-weight: 600; margin: 4px 0 2px; }
+    .news-body { font-size: 14px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    /* Whole poster visible (no cropping), so text on it is never cut off */
+    .announce-img { display: block; width: 100%; max-height: 360px; object-fit: contain; background: var(--surface-2); border-radius: 8px; margin-bottom: 14px; }
+    @media (max-width: 1099.98px) {
+      .home-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "up" "cal" "recent" "news"; }
     }
+    /* Phones: the month list repeated the events already in Coming up, so it is hidden
+       (Coming up links to the full Calendar page). Announcements drop the icon so titles get the width. */
     @media (max-width: 767.98px) {
-      .main { padding: 20px 14px; }
-      .bento { grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "identity" "actions" "upcoming" "calendar" "requests" "news"; }
-      .card-b { padding: 18px; }
+      .a-cal { display: none; }
+      .home-grid { grid-template-areas: "up" "recent" "news"; gap: 16px; }
+      .news { padding: 14px 16px; }
+      .news .glyph { display: none; }
+    }
+    @media (max-width: 575.98px) {
+      .hero-top { padding: 22px 18px 18px; }
+      .hero h1 { font-size: 1.5rem; }
+      .seal { width: 52px; height: 52px; }
+      .greet { gap: 14px; align-items: flex-start; }
+      .a-cal { padding: 14px; }
+      .hero .actions, .hero .actions .btn { width: 100%; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat { padding: 14px 18px; }
+      .stat:nth-child(3) { border-left: 0; }
+      .stat:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.12); }
     }
   </style>
+  @if ($showTour)
+    <link href="{{ asset('css/tour.css') }}?v={{ @filemtime(public_path('css/tour.css')) }}" rel="stylesheet">
+  @endif
 </head>
 <body>
-
   @include('partials.resident-sidebar')
 
-  @php
-    $upcomingJson = $upcoming->map->toCalendarArray(false)->values();
-    $newsImg = ['health' => 'images/community1.jpg', 'utility' => 'images/' . rawurlencode('water supply.jpg'),
-                'advisory' => 'images/community1.jpg', 'event' => 'images/assembly.jpg', 'assistance' => 'images/community1.jpg'];
-  @endphp
+  <main class="main">
+    <div class="page">
 
-  <div class="main">
-
-    {{-- Data: Resident\PortalController@home. $stats counts this resident's own concerns. --}}
-    <div class="bento">
-
-      <!-- Overview -->
-      <div class="card-b b-identity">
-        <div class="greet-row">
-          <div class="seal">
-            <img src="{{ asset('images/logo.jpg') }}" alt="Barangay Alejal seal"
-                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-            <i class="ti ti-shield-check"></i>
-          </div>
-          <div>
-            <div class="greet-date">{{ now()->format('l, F j, Y') }}</div>
-            <h1 class="greet">Welcome back, {{ session('resident.first_name', 'Resident') }}</h1>
-            <div class="greet-place">Barangay Alejal, Carmen, Davao del Norte</div>
-          </div>
-        </div>
-        @php $open = ($stats['pending'] ?? 0) + ($stats['progress'] ?? 0); @endphp
-        <p class="greet-note">
-          @if ($open > 0)
-            You have {{ $open }} open {{ $open === 1 ? 'report' : 'reports' }}. Officials post updates on <a href="{{ url('/my-reports') }}">My Reports</a>.
-          @else
-            No open reports right now. If something needs fixing in your purok, <a href="{{ url('/submit-concern') }}">submit a concern</a>.
-          @endif
-        </p>
-        {{-- Each count opens My Reports --}}
-        <div class="stat-grid">
-          <a href="{{ url('/my-reports') }}" class="stat-tile"><div class="n">{{ $stats['total'] ?? 0 }}</div><div class="l"><span class="dot" style="background:#13204A"></span>My concerns</div></a>
-          <a href="{{ url('/my-reports') }}" class="stat-tile"><div class="n">{{ $stats['pending'] ?? 0 }}</div><div class="l"><span class="dot" style="background:#E0A21B"></span>Pending</div></a>
-          <a href="{{ url('/my-reports') }}" class="stat-tile"><div class="n">{{ $stats['progress'] ?? 0 }}</div><div class="l"><span class="dot" style="background:#3D4ED1"></span>In progress</div></a>
-          <a href="{{ url('/my-reports') }}" class="stat-tile"><div class="n">{{ $stats['resolved'] ?? 0 }}</div><div class="l"><span class="dot" style="background:#1E8E4A"></span>Resolved</div></a>
-        </div>
-      </div>
-
-      <!-- Quick actions -->
-      <div class="card-b b-actions">
-        <div class="card-head"><h2>Quick Actions</h2></div>
-        <a href="{{ url('/submit-concern') }}" class="action-tile">
-          <div class="action-icon" style="background:#FDE8E8; color:#D64545;"><i class="ti ti-alert-triangle"></i></div>
-          <div><div class="t">Submit a Concern</div><div class="d">Report an incident or issue</div></div>
-          <i class="ti ti-chevron-right arrow"></i>
-        </a>
-        <a href="{{ url('/request-document') }}" class="action-tile">
-          <div class="action-icon" style="background:#E7EAFD; color:var(--ref-navy-text);"><i class="ti ti-file-text"></i></div>
-          <div><div class="t">Request a Document</div><div class="d">Clearance, residency, and more</div></div>
-          <i class="ti ti-chevron-right arrow"></i>
-        </a>
-        <a href="{{ url('/calendar') }}" class="action-tile">
-          <div class="action-icon" style="background:#E1F5E4; color:#1E7A34;"><i class="ti ti-calendar-event"></i></div>
-          <div><div class="t">Barangay Calendar</div><div class="d">Events and activities</div></div>
-          <i class="ti ti-chevron-right arrow"></i>
-        </a>
-      </div>
-
-      <!-- Calendar -->
-      <div class="card-b b-calendar">
-        <div class="card-head">
-          <h2><i class="ti ti-calendar-event"></i> Barangay Calendar</h2>
-          <a href="{{ url('/calendar') }}">Open calendar</a>
-        </div>
-        <div id="homeCalendar"></div>
-        <div class="legend">
-          @foreach (config('pabarang.event_categories') as $c)
-            <span><i class="dot" style="background:{{ $c['color'] }}"></i>{{ $c['label'] }}</span>
-          @endforeach
-        </div>
-      </div>
-
-      <!-- Upcoming events -->
-      <div class="card-b b-upcoming">
-        <div class="card-head"><h2>Upcoming Events</h2></div>
-        @forelse ($upcoming as $i => $e)
-          <div class="up-item" role="button" tabindex="0" data-index="{{ $i }}">
-            <div class="up-date" style="background: {{ $e->color() }};">
-              <div class="m">{{ $e->starts_at->format('M') }}</div>
-              <div class="d">{{ $e->starts_at->format('j') }}</div>
-            </div>
+      <section class="hero">
+        <div class="hero-top">
+          <div class="greet">
+            <span class="seal"><img src="{{ asset('images/logo.jpg') }}" alt="Barangay Alejal seal" onerror="this.parentNode.remove()"></span>
             <div class="min-w-0">
-              <div class="up-title">{{ $e->title }}</div>
-              <div class="up-meta">{{ $e->all_day ? 'Whole day' : $e->starts_at->format('g:i A') }}@if ($e->location) · {{ $e->location }}@endif</div>
-              @if ($e->canPreregister())<span class="up-tag">Pre-registration open</span>@endif
+              <div class="eyebrow">{{ now()->format('l, F j') }} · Barangay Alejal, Carmen</div>
+              <h1>{{ $greeting }}, {{ session('resident.first_name', 'Resident') }}</h1>
+              <p>
+                @if ($open > 0)
+                  You have {{ $open }} open {{ $open === 1 ? 'report' : 'reports' }}. Updates from officials show up in <a href="{{ url('/my-reports') }}">My reports</a>.
+                @else
+                  Nothing open right now. If something in your purok needs fixing, <a href="{{ url('/submit-concern') }}">tell the barangay</a>.
+                @endif
+              </p>
             </div>
           </div>
-        @empty
-          <p class="empty-note">No upcoming events yet.</p>
-        @endforelse
-      </div>
-
-      <!-- My requests -->
-      <div class="card-b b-requests">
-        <div class="card-head">
-          <h2>My Requests</h2>
-          <a href="{{ url('/my-reports') }}">View all</a>
+          <div class="actions">
+            <a href="{{ url('/request-document') }}" class="btn btn-ghost"><i class="ti ti-file-text me-1"></i>Request a document</a>
+            <a href="{{ url('/submit-concern') }}" class="btn btn-white"><i class="ti ti-plus me-1"></i>Submit a concern</a>
+          </div>
         </div>
-        @forelse ($recent as $item)
-          <a href="{{ url('/my-reports') }}" class="req-row">
-            <div class="d-flex justify-content-between align-items-start gap-2">
-              <span class="req-title">{{ $item['title'] }}</span>
-              <span class="status-pill status-{{ $item['status'] }}">{{ $item['label'] }}</span>
+        <div class="stats" aria-label="My concerns">
+          <a href="{{ url('/my-reports') }}" class="stat"><div class="n">{{ $stats['total'] ?? 0 }}</div><div class="l">All concerns</div></a>
+          <a href="{{ url('/my-reports') }}" class="stat"><div class="n">{{ $stats['pending'] ?? 0 }}</div><div class="l"><span class="dot" style="background:#F2B35E"></span>Pending</div></a>
+          <a href="{{ url('/my-reports') }}" class="stat"><div class="n">{{ $stats['progress'] ?? 0 }}</div><div class="l"><span class="dot" style="background:#00C0D1"></span>In progress</div></a>
+          <a href="{{ url('/my-reports') }}" class="stat"><div class="n">{{ $stats['resolved'] ?? 0 }}</div><div class="l"><span class="dot" style="background:#6FD39A"></span>Resolved</div></a>
+        </div>
+        {{-- Share of concerns in each status, same colors as the dots above. Closed (rejected) ones are grey. --}}
+        @php
+          $seg = ['pending' => [$stats['pending'] ?? 0, '#F2B35E'], 'progress' => [$stats['progress'] ?? 0, '#00C0D1'], 'resolved' => [$stats['resolved'] ?? 0, '#6FD39A']];
+          $closed = max(0, ($stats['total'] ?? 0) - array_sum(array_column($seg, 0)));
+        @endphp
+        <div class="statusbar" role="img" aria-label="{{ $seg['pending'][0] }} pending, {{ $seg['progress'][0] }} in progress, {{ $seg['resolved'][0] }} resolved">
+          @foreach ($seg as [$count, $color])
+            @if ($count)<span style="flex-grow: {{ $count }}; background: {{ $color }};"></span>@endif
+          @endforeach
+          @if ($closed)<span style="flex-grow: {{ $closed }}; background: rgba(255,255,255,.35);"></span>@endif
+        </div>
+      </section>
+
+      <div class="home-grid">
+          <section class="panel a-cal">
+            <div id="homeCalendar"></div>
+            <div class="legend">
+              @foreach (config('pabarang.event_categories') as $c)
+                <span><i class="dot" style="background:{{ $c['color'] }}"></i>{{ $c['label'] }}</span>
+              @endforeach
             </div>
-            <div class="req-meta">{{ $item['meta'] }}</div>
-          </a>
-        @empty
-          <p class="empty-note">No requests yet. Use Quick Actions to file a concern or request a document.</p>
-        @endforelse
-      </div>
+          </section>
 
-      <!-- News -->
-      <div class="card-b b-news">
-        <div class="card-head">
-          <h2>Recent News &amp; Announcements</h2>
-          <a href="{{ url('/announcements') }}">View all</a>
-        </div>
-        <div class="row g-3">
-          @forelse ($news as $n)
-            <div class="col-sm-4">
-              <a href="{{ url('/announcements') }}" class="news-card">
-                <img src="{{ asset($newsImg[$n->category] ?? 'images/community1.jpg') }}" alt=""
-                     onerror="this.onerror=null;this.src='https://placehold.co/400x220/E4E6EF/1E2340?text={{ urlencode(ucfirst($n->category)) }}'">
-                <span class="news-tag">{{ $n->label() }}</span>
-                <div class="news-title">{{ \Illuminate\Support\Str::limit($n->title, 60) }}</div>
-                <div class="news-date">{{ $n->created_at->format('M j, Y') }}</div>
+          <section class="panel a-recent">
+            <div class="panel-head"><h2>Recent activity</h2><a href="{{ url('/my-reports') }}">See all</a></div>
+            @forelse ($recent as $item)
+              {{-- Same order as Announcements: status and date on top, then the title --}}
+              <a href="{{ url('/my-reports') }}" class="row-item">
+                <div class="grow">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="tag tag-{{ $tagFor[$item['status']] ?? 'progress' }}">{{ $item['label'] }}</span>
+                    <span class="row-meta mt-0">{{ $item['meta'] }}</span>
+                  </div>
+                  <div class="row-title">{{ $item['title'] }}</div>
+                </div>
               </a>
+            @empty
+              <div class="empty">
+                <strong>Nothing filed yet</strong>
+                Concerns and document requests you send will show here with their status.
+              </div>
+            @endforelse
+          </section>
+
+          <section class="panel a-news">
+            <div class="panel-head"><h2>Announcements</h2><a href="{{ url('/announcements') }}">See all</a></div>
+            @forelse ($news as $n)
+              @php [$nColor, $nIcon] = \App\Support\Look::announcement($n->category); @endphp
+              <a href="{{ url('/announcements') }}" class="news">
+                <span class="glyph c-{{ $nColor }}"><i class="ti {{ $nIcon }}"></i></span>
+                <div class="min-w-0">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="tag tag-{{ $n->category }}">{{ ucwords(strtolower($n->label())) }}</span>
+                    <span class="row-meta">{{ $n->created_at->format('M j') }}</span>
+                  </div>
+                  <div class="news-title">{{ $n->title }}</div>
+                  <div class="news-body">{{ $n->body }}</div>
+                </div>
+              </a>
+            @empty
+              <div class="empty">No announcements yet.</div>
+            @endforelse
+          </section>
+
+        <aside class="panel a-up">
+          <div class="panel-head"><h2>Coming up</h2><a href="{{ url('/calendar') }}">Calendar</a></div>
+          @forelse ($upcoming as $i => $e)
+            <div class="ev" role="button" tabindex="0" data-index="{{ $i }}">
+              <div class="ev-date" aria-hidden="true">
+                <div class="m" style="background: {{ $e->color() }};">{{ $e->starts_at->format('M') }}</div>
+                <div class="d">{{ $e->starts_at->format('j') }}</div>
+              </div>
+              <div class="min-w-0">
+                <div class="ev-title">{{ $e->title }}</div>
+                <div class="ev-meta">{{ $e->all_day ? 'Whole day' : $e->starts_at->format('g:i A') }}@if ($e->location) · {{ $e->location }}@endif</div>
+                @if ($e->canPreregister())<div class="ev-flag"><i class="ti ti-circle-check"></i> Pre-registration open</div>@endif
+              </div>
             </div>
           @empty
-            <div class="col-12"><p class="empty-note">No announcements yet.</p></div>
+            <div class="empty">No events scheduled.</div>
           @endforelse
-        </div>
+        </aside>
       </div>
 
     </div>
-  </div>
+  </main>
 
-  <!-- Event details (calendar and upcoming list) -->
   <div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="evTitle">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
           <div>
             <h5 class="modal-title" id="evTitle"></h5>
-            <span class="badge rounded-pill mt-1" id="evBadge"></span>
+            <div class="legend mt-1"><span><i class="dot" id="evDot"></i><span id="evBadge"></span></span></div>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <dl class="detail-list" id="evDetails"></dl>
-          <div class="mt-3 p-2 rounded d-none" id="evPrereg" style="background:#E1F5E4; font-size:13px;">
-            This event takes pre-registration. The health center will confirm your slot, and you can follow it on My Reports.
+          <dl class="summary" id="evDetails"></dl>
+          <div class="notice notice-ok mt-3 d-none" id="evPrereg">
+            <i class="ti ti-info-circle"></i>
+            <span>This event takes pre-registration. The health center confirms your slot, and you can follow it in My reports.</span>
           </div>
         </div>
         <div class="modal-footer">
-          <a class="btn d-none" id="evPreregBtn" href="#" style="background:var(--ref-blue); color:#fff;">Pre-register</a>
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-quiet" data-bs-dismiss="modal">Close</button>
+          <a class="btn btn-primary d-none" id="evPreregBtn" href="#">Pre-register</a>
         </div>
       </div>
     </div>
   </div>
 
-  {{-- Resident popup from Announcements > Resident Popup. Shown once per login;
-       an edited popup counts as new (PortalController@home). --}}
+  {{-- Resident popup from Announcements > Resident Popup. Shown once per login. --}}
   @if ($showPopup)
   <div class="modal fade" id="latestAnnouncementModal" tabindex="-1" aria-labelledby="popTitle">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-header border-0 pb-0">
-          <span class="announce-modal-tag">{{ config('pabarang.announcement_categories.' . $showPopup->category) }}, newest announcement</span>
+        <div class="modal-header">
+          <div>
+            <span class="tag tag-{{ $showPopup->category }} mb-2">{{ ucwords(strtolower(config('pabarang.announcement_categories.' . $showPopup->category))) }}</span>
+            <h5 class="modal-title" id="popTitle">{{ $showPopup->title }}</h5>
+          </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body pt-2">
+        <div class="modal-body">
           @if ($showPopup->imageUrl())
-            <img src="{{ $showPopup->imageUrl() }}" class="announce-modal-img" alt="">
+            <img src="{{ $showPopup->imageUrl() }}" class="announce-img" alt="">
           @endif
-          <h5 class="fw-bold mb-2" id="popTitle">{{ $showPopup->title }}</h5>
-          <p style="color:var(--ref-gray-text); font-size:14px; white-space:pre-line;">{{ $showPopup->body }}</p>
+          <p class="mb-0" style="white-space:pre-line; color:var(--ink-2);">{{ $showPopup->body }}</p>
         </div>
-        <div class="modal-footer border-0 pt-0">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Dismiss</button>
-          <a href="{{ url('/announcements') }}" class="btn" style="background:var(--ref-blue); color:#fff;">View all announcements</a>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-quiet" data-bs-dismiss="modal">Dismiss</button>
+          <a href="{{ url('/announcements') }}" class="btn btn-primary">All announcements</a>
         </div>
       </div>
     </div>
@@ -352,13 +272,14 @@
     function showEvent(title, color, p) {
       $('evTitle').textContent = title;
       $('evBadge').textContent = p.categoryLabel || '';
-      $('evBadge').style.background = color;
+      $('evDot').style.background = color;
       const dl = $('evDetails');
       dl.replaceChildren();
       [['When', p.when], ['Place', p.location], ['Details', p.description]].filter(r => r[1]).forEach(([k, v]) => {
+        const row = document.createElement('div');
         const dt = document.createElement('dt'); dt.textContent = k;
         const dd = document.createElement('dd'); dd.textContent = v;
-        dl.append(dt, dd);
+        row.append(dt, dd); dl.append(row);
       });
       const canPrereg = !!p.preregUrl;
       $('evPrereg').classList.toggle('d-none', !canPrereg);
@@ -369,11 +290,14 @@
 
     const calendar = new FullCalendar.Calendar($('homeCalendar'), {
       initialView: window.innerWidth < 768 ? 'listMonth' : 'dayGridMonth',
-      headerToolbar: { left: 'prev,next', center: 'title', right: 'today' },
+      headerToolbar: { left: 'title', right: 'today prev,next' },
       buttonText: { today: 'Today' },
+      buttonHints: { prev: 'Previous month', next: 'Next month' },
       height: 'auto',
       fixedWeekCount: false,
       dayMaxEvents: 2,
+      eventDisplay: 'block',
+      displayEventTime: false,
       noEventsContent: 'No events this month.',
       events: { url: @json(route('resident.calendar.feed')) },
       eventClick(info) {
@@ -383,7 +307,7 @@
     });
     calendar.render();
 
-    document.querySelectorAll('.up-item').forEach(el => {
+    document.querySelectorAll('.ev').forEach(el => {
       const open = () => { const e = UPCOMING[el.dataset.index]; showEvent(e.title, e.backgroundColor, e.extendedProps); };
       el.addEventListener('click', open);
       el.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(); } });
@@ -393,5 +317,103 @@
       document.addEventListener('DOMContentLoaded', () => new bootstrap.Modal($('latestAnnouncementModal')).show());
     @endif
   </script>
+
+  @if ($showTour)
+  {{-- Welcome tour: first visit to Home (or ?tour=1 from Settings). Engine: public/js/tour.js --}}
+  <script src="{{ asset('js/tour.js') }}?v={{ @filemtime(public_path('js/tour.js')) }}"></script>
+  <script>
+    (function () {
+      const firstName = @json(session('resident.first_name') ?: '');
+      const phone = () => window.innerWidth < 992;
+      const press = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 ? 'Tap' : 'Click';
+
+      // On phones and tablets the menu is a drawer: open it for the menu steps, close it after
+      function drawer(open) {
+        const sidebar = document.getElementById('residentSidebar');
+        if (!phone() || !sidebar || sidebar.classList.contains('open') === open) return;
+        document.getElementById('sidebarOpen').click();
+      }
+      // Menu groups the tour opened are closed again at the end, so the resident's own open/closed choice is kept
+      const openedByTour = [];
+      function expand(group) {
+        const panel = document.getElementById('group-' + group);
+        if (panel && !panel.classList.contains('show')) {
+          bootstrap.Collapse.getOrCreateInstance(panel, { toggle: false }).show();
+          if (!openedByTour.includes(panel)) openedByTour.push(panel);
+        }
+      }
+      function collapseOpened() {
+        openedByTour.forEach(panel => bootstrap.Collapse.getOrCreateInstance(panel, { toggle: false }).hide());
+        openedByTour.length = 0;
+      }
+
+      // A replay from Settings (?tour=1) should not start again on refresh
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('tour')) {
+        url.searchParams.delete('tour');
+        history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+      }
+
+      let saved = false;
+      function markDone() {
+        if (saved) return;
+        saved = true;
+        fetch(@json(route('resident.tour.complete')), {
+          method: 'POST',
+          headers: { 'X-CSRF-TOKEN': @json(csrf_token()), 'Accept': 'application/json' },
+          credentials: 'same-origin',
+          keepalive: true,
+        }).catch(() => {});
+      }
+
+      function run() {
+        PbTour.start({
+          labels: { start: 'Start the tour', next: 'Next', back: 'Back', skip: 'Skip', done: 'Explore on my own', step: 'Step {n} of {t}' },
+          steps: [
+            { icon: 'ti-confetti', title: firstName ? `Welcome to Tugon, ${firstName}!` : 'Welcome to Tugon!',
+              text: 'Your account is approved. The hand will show you where to press, one step at a time. It takes about a minute, and you can skip it any time.' },
+            { target: '.hero .actions .btn-white', title: 'Report a problem',
+              before: () => drawer(false),
+              text: `${press} here when something in the barangay needs fixing, like a broken streetlight or uncollected garbage.` },
+            { target: '.hero .actions .btn-ghost', title: 'Request a document',
+              before: () => drawer(false),
+              text: `${press} here to ask for a barangay clearance or certificate. You pick it up at the barangay hall when it is ready.` },
+            { target: '.hero .stats', title: 'Follow your reports',
+              before: () => drawer(false),
+              text: `${press} any of these numbers to open My reports and read every update from the barangay.` },
+            // Phones and tablets only (the menu button is hidden on wide screens, so this step is skipped there)
+            { target: '#sidebarOpen', title: 'Open the menu',
+              before: () => drawer(false),
+              text: 'Tap here to open the menu. Every page of Tugon is in it.' },
+            { target: ['[data-bs-target="#group-report"]', '#group-report'], placement: 'right',
+              before: () => { drawer(true); expand('report'); },
+              title: 'Report and emergencies',
+              text: `${press} Report to submit a concern, see My reports, or find the emergency hotlines, from any page.` },
+            { target: ['[data-bs-target="#group-services"]', '#group-services'], placement: 'right',
+              before: () => { drawer(true); expand('services'); },
+              title: 'Barangay documents',
+              text: `${press} Services to request a clearance or certificate and see when it is ready to pick up.` },
+            { target: '.a-up', title: 'Barangay events',
+              before: () => drawer(false),
+              text: `${press} an event to see when and where it is. The newest notices are under Announcements, further down.` },
+            { target: '#accountBtn', placement: 'right',
+              before: () => drawer(true),
+              title: 'Your account',
+              text: `${press} here for your Profile and Settings. In Settings you can turn on dark mode or larger text, and replay this tour.` },
+            { icon: 'ti-circle-check', title: 'You are all set!',
+              before: () => { drawer(false); markDone(); },
+              text: 'Start with your first concern, or look around on your own. Help & FAQ in the menu answers common questions.',
+              actions: [{ label: 'Submit a concern', href: @json(url('/submit-concern')), primary: true }] },
+          ],
+          onEnd: () => { drawer(false); collapseOpened(); markDone(); },
+        });
+      }
+
+      // Start once the page has settled (calendar drawn, fonts loaded)
+      if (document.readyState === 'complete') setTimeout(run, 400);
+      else window.addEventListener('load', () => setTimeout(run, 400));
+    })();
+  </script>
+  @endif
 </body>
 </html>

@@ -16,18 +16,19 @@ class Audit
     {
         $text = $target !== '' ? "{$action}: {$target}" : $action;
         if (! empty($details['note'])) {
-            $text .= ' (note: ' . Str::limit((string) $details['note'], 80) . ')';
+            $text .= ' (note: '.Str::limit((string) $details['note'], 80).')';
         }
 
         $a = strtolower($action);
         $category = match (true) {
-            str_contains($a, 'photo')        => 'Concerns',
-            str_contains($a, 'document')     => 'Documents',
+            str_contains($a, 'photo') => 'Concerns',
+            str_contains($a, 'document') => 'Documents',
             str_contains($a, 'announcement'),
-            str_contains($a, 'popup')        => 'Announcements',
-            str_contains($a, 'official')     => 'Officials',
-            str_contains($a, 'calendar')     => 'Calendar',
-            default                          => 'Accounts',
+            str_contains($a, 'popup') => 'Announcements',
+            str_contains($a, 'official') => 'Officials',
+            str_contains($a, 'calendar') => 'Calendar',
+            str_contains($a, 'emergency') => 'System',
+            default => 'Accounts',
         };
 
         try {

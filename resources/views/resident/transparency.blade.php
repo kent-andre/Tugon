@@ -6,20 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.51.0/dist/tabler-icons.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --ref-blue: #4F5FE0; --ref-navy-text: #1E2340; --ref-gray-text: #6B7280;
-      --ref-bg: #F5F6FA; --ref-border: #E4E6EF;
+      --ref-blue: #007F94; --ref-navy-text: #13292F; --ref-gray-text: #6A7476;
+      --ref-bg: #F5F6FA; --ref-border: #E2E8E9;
     }
-    body { font-family: 'Lato', sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); }
+    body { font-family: 'Host Grotesk', 'Segoe UI', Arial, sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); }
 
     /* ===== Sidebar (shared across all resident pages) ===== */
-    :root { --navy: #181a35; --navy-active: #5b52f5; }
+    :root { --navy: #0C2027; --navy-active: #007F9A; }
     .main { margin-left: 250px; }
     .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--navy-active); color: #fff;
       display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -28,7 +28,7 @@
     .page-wrap { max-width: 980px; margin: 0 auto; padding: 40px 20px; }
 
     .privacy-banner {
-      background: #E7EAFD; border: 1px solid #C6CBF7; border-radius: 10px;
+      background: #E2EEF2; border: 1px solid #B8D4DF; border-radius: 10px;
       padding: 14px 16px; font-size: 13px; color: var(--ref-navy-text); margin-bottom: 28px;
     }
 
@@ -119,7 +119,7 @@
         labels: ['Pending', 'In Progress', 'Resolved'],
         datasets: [{
           data: @json($byStatus),
-          backgroundColor: ['#F5B942', '#4F5FE0', '#4CAF50']
+          backgroundColor: ['#F5B942', '#007F94', '#4CAF50']
         }]
       },
       options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
@@ -131,7 +131,7 @@
         labels: @json($catLabels),
         datasets: [{
           data: @json($catData),
-          backgroundColor: '#4F5FE0'
+          backgroundColor: '#007F94'
         }]
       },
       options: {
@@ -147,7 +147,7 @@
         labels: @json($zoneLabels),
         datasets: [{
           data: @json($zoneData),
-          backgroundColor: '#7C87E8'
+          backgroundColor: '#00A2C2'
         }]
       },
       options: {
@@ -157,7 +157,7 @@
     });
   </script>
 
-  <link href="{{ asset('css/pabarang.css') }}" rel="stylesheet">
+  <link href="{{ asset('css/pabarang.css') }}?v={{ @filemtime(public_path('css/pabarang.css')) }}" rel="stylesheet">
 <script src="{{ asset('js/pabarang.js') }}"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

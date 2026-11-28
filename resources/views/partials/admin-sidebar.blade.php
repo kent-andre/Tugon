@@ -25,7 +25,7 @@
   .sidebar-link .count:empty { display: none; }
   .sidebar-me { margin: 18px 6px 4px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
   .sidebar-me .me-name { color: #fff; font-size: 13.5px; font-weight: 700; }
-  .sidebar-me .me-pos { color: #7A80A8; font-size: 12px; }
+  .sidebar-me .me-pos { color: #6D8891; font-size: 12px; }
 
   /* ===== Phones and tablets: sidebar becomes a slide-in menu ===== */
   .admin-mobile-topbar, .admin-backdrop { display: none; }
@@ -40,15 +40,15 @@
     .admin-mobile-topbar {
       display: flex; align-items: center; gap: 12px;
       position: fixed; top: 0; left: 0; right: 0; height: 56px; padding: 0 14px;
-      background: #0E1430; color: #fff; z-index: 1040;
+      background: #041A1F; color: #fff; z-index: 1040;
     }
     .admin-menu-btn {
       width: 44px; height: 44px; border: 0; border-radius: 9px; background: transparent;
       color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center;
     }
-    .admin-menu-btn:active { background: #182049; }
+    .admin-menu-btn:active { background: #002A32; }
     .admin-mobile-brand { font-weight: 700; font-size: 15px; }
-    .admin-backdrop.show { display: block; position: fixed; inset: 0; background: rgba(4, 6, 18, 0.6); z-index: 1045; }
+    .admin-backdrop.show { display: block; position: fixed; inset: 0; background: rgba(2,8,10, 0.6); z-index: 1045; }
     body.admin-menu-open { overflow: hidden; }
 
     /* Page area uses the full width under the top bar */
@@ -162,7 +162,11 @@
     <a href="{{ url('/admin/official-accounts') }}" class="sidebar-link {{ $on('official-accounts') }}"><i class="ti ti-shield-lock"></i> Official Accounts</a>
   @endif
   <a href="{{ url('/admin/password') }}" class="sidebar-link {{ $on('password') }}"><i class="ti ti-key"></i> Change Password</a>
-  <a href="{{ url('/admin/logout') }}" class="sidebar-link"><i class="ti ti-logout"></i> Log Out</a>
+  {{-- POST with a CSRF token, so another site cannot log an official out --}}
+  <form method="POST" action="{{ route('admin.logout') }}" class="m-0">
+    @csrf
+    <button type="submit" class="sidebar-link w-100 border-0 bg-transparent text-start" style="font: inherit; font-size: 14px;"><i class="ti ti-logout"></i> Log Out</button>
+  </form>
 
   <div class="sidebar-me">
     <div class="me-name">{{ $me['name'] ?? '' }}</div>

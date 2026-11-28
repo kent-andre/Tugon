@@ -30,14 +30,15 @@ if (registerForm) {
   registerForm.addEventListener("submit", function (event) {
     const password = document.getElementById("password").value;
     const confirmPassword = document.getElementById("confirmPassword").value;
+    // Optional: the register page shows "passwords match" in its password checklist instead
     const mismatchMsg = document.getElementById("passwordMismatchMsg");
 
     if (password !== confirmPassword) {
       // Stop the form from submitting to the server
       event.preventDefault();
-      mismatchMsg.style.display = "block";
-    } else {
-      mismatchMsg.style.display = "none";
+    }
+    if (mismatchMsg) {
+      mismatchMsg.style.display = password !== confirmPassword ? "block" : "none";
     }
   });
 }

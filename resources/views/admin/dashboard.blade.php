@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  @include('partials.favicon')
   <meta charset="UTF-8">
   <title>Admin Dashboard - Tugon</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.51.0/dist/tabler-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Leaflet (free, no API key) for the map card -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -15,21 +16,21 @@
 
   <style>
     :root {
-      --ref-blue: #4F5FE0; --ref-navy-text: #1E2340; --ref-gray-text: #6B7280;
-      --ref-bg: #F5F6FA; --ref-border: #E4E6EF; --ref-red: #D64545;
-      --c-pending: #F5B942; --c-progress: #4F5FE0; --c-resolved: #4CAF50;
+      --ref-blue: #007F94; --ref-navy-text: #13292F; --ref-gray-text: #6A7476;
+      --ref-bg: #F5F6FA; --ref-border: #E2E8E9; --ref-red: #D64545;
+      --c-pending: #F5B942; --c-progress: #007F94; --c-resolved: #4CAF50;
     }
-    body { font-family: 'Lato', sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); margin: 0; }
+    body { font-family: 'Host Grotesk', 'Segoe UI', Arial, sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); margin: 0; }
 
     .admin-layout { display: flex; min-height: 100vh; }
 
     /* Sidebar */
-    .admin-sidebar { width: 250px; background: #1E2340; padding: 24px 18px; flex-shrink: 0; }
+    .admin-sidebar { width: 250px; background: #13292F; padding: 24px 18px; flex-shrink: 0; }
     .admin-sidebar .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; padding: 0 6px; }
     .admin-sidebar .brand-logo-lg { width: 34px; height: 34px; border-radius: 50%; background: var(--ref-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
     .admin-sidebar .brand-name { color: #fff; font-size: 15px; font-weight: 700; }
-    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #7A80A8; padding: 10px 12px 6px; }
-    .sidebar-link { display: flex; align-items: center; gap: 10px; color: #C4C8E8; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 2px; }
+    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #6D8891; padding: 10px 12px 6px; }
+    .sidebar-link { display: flex; align-items: center; gap: 10px; color: #BACFD6; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 2px; }
     .sidebar-link i { font-size: 17px; }
     .sidebar-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
     .sidebar-link.active { background: var(--ref-blue); color: #fff; }
@@ -92,7 +93,7 @@
     .card-count .count-num { font-size: 28px; font-weight: 800; line-height: 1; }
     .card-count .count-label { font-size: 12.5px; margin-top: 6px; }
     .card-count a { font-size: 12.5px; font-weight: 700; text-decoration: none; }
-    .card-accounts { grid-area: accounts; background: #E7EAFD; border-color: #C6CBF7; }
+    .card-accounts { grid-area: accounts; background: #E2EEF2; border-color: #B8D4DF; }
     .card-accounts .count-num, .card-accounts a { color: var(--ref-blue); }
     .card-docpending { grid-area: docpending; background: #FDF1D8; border-color: #F3DFA7; }
     .card-docpending .count-num, .card-docpending a { color: #92650C; }
@@ -117,7 +118,7 @@
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 12.5px; flex: 1; align-content: start; }
     .cal-grid .dow { font-size: 11px; font-weight: 700; color: var(--ref-gray-text); padding-bottom: 4px; }
     .cal-grid .day { padding: 5px 0 3px; border-radius: 8px; }
-    .cal-grid .day.muted { color: #C2C6D6; }
+    .cal-grid .day.muted { color: #BEC9CC; }
     .cal-grid .day.today { background: var(--ref-blue); color: #fff; font-weight: 700; }
 
     /* Map card */
@@ -130,7 +131,6 @@
     .card-map .map-open { position: absolute; top: 14px; right: 14px; z-index: 500; background: #fff; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; color: var(--ref-blue); text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
     #concernMap { width: 100%; height: 100%; }
     .concern-marker { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
-    .concern-marker.unverified-ring { border: 3px solid var(--ref-red); }
     .map-legend { position: absolute; bottom: 14px; left: 14px; z-index: 500; background: #fff; border-radius: 8px; padding: 8px 10px; font-size: 11px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
     .legend-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
     .legend-row:last-child { margin-bottom: 0; }
@@ -141,9 +141,9 @@
     /* Status pills */
     .status-pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 10px; white-space: nowrap; }
     .status-pending-pill { background: #FDF1D8; color: #92650C; }
-    .status-progress-pill { background: #E1EEFB; color: #0C5FA1; }
+    .status-progress-pill { background: #E4EFEE; color: #006B68; }
     .status-resolved-pill { background: #E1F5E4; color: #1E7A34; }
-    .status-processing-pill { background: #E7EAFD; color: #3B48B8; }
+    .status-processing-pill { background: #E2EEF2; color: #006374; }
     .status-ready-pill { background: #DBF3F0; color: #0B6B63; }
     .status-rejected-pill { background: #FDE6E6; color: #9B2226; }
 
@@ -165,10 +165,10 @@
 
     /* Street / Satellite switch on the map */
     .basemap-switch { display: flex; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); overflow: hidden; }
-    .basemap-switch button { border: 0; background: #fff; color: #1E2340; font: 600 12.5px 'Lato', sans-serif; padding: 7px 12px; display: flex; align-items: center; gap: 5px; cursor: pointer; }
-    .basemap-switch button + button { border-left: 1px solid #E4E6EF; }
-    .basemap-switch button:hover { background: #F1F3FE; }
-    .basemap-switch button.active { background: #4F5FE0; color: #fff; }
+    .basemap-switch button { border: 0; background: #fff; color: #13292F; font: 600 12.5px 'Host Grotesk', 'Segoe UI', Arial, sans-serif; padding: 7px 12px; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    .basemap-switch button + button { border-left: 1px solid #E2E8E9; }
+    .basemap-switch button:hover { background: #EEF5F7; }
+    .basemap-switch button.active { background: #007F94; color: #fff; }
 
     /* Emergency team status bar (shown on the landing page next to the barangay hotline) */
     .team-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; background: #fff; border: 1px solid var(--ref-border); border-radius: 14px; padding: 14px 20px; margin-bottom: 16px; }
@@ -179,7 +179,7 @@
     .team-btn { border: 1.5px solid var(--ref-border); background: #fff; color: var(--ref-navy-text); border-radius: 10px; padding: 8px 14px; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
     .team-btn:hover { border-color: var(--ref-blue); }
     .team-btn .dot { width: 9px; height: 9px; border-radius: 50%; }
-    .team-btn.is-on { background: #13204A; border-color: #13204A; color: #fff; }
+    .team-btn.is-on { background: #002A30; border-color: #002A30; color: #fff; }
     .team-saved { font-size: 12.5px; color: #1E7A34; font-weight: 600; }
     @media (max-width: 600px) { .team-options { margin-left: 0; width: 100%; } .team-btn { flex: 1 1 auto; justify-content: center; } }
   </style>
@@ -209,9 +209,9 @@
     if ($days[35]->month !== $today->month) { $days = array_slice($days, 0, 35); }
 
     // Calendar card: colored dots for this month's events and hearings, and the next 4 items.
-    $hearingColor = config('pabarang.hearing_color', '#6B7280');
+    $hearingColor = config('pabarang.hearing_color', '#6A7476');
     $monthEvents = \App\Models\Event::between($days[0]->copy()->startOfDay(), end($days)->copy()->endOfDay())->get();
-    $monthHearings = \Illuminate\Support\Facades\DB::table('blotters')->whereIn('status', ['summons', 'hearing'])
+    $monthHearings = \Illuminate\Support\Facades\DB::table('blotters')->whereIn('status', ['summons', 'hearing', 'pangkat'])
       ->whereBetween('hearing_at', [$days[0]->copy()->startOfDay(), end($days)->copy()->endOfDay()])->pluck('hearing_at');
     $dots = [];
     foreach ($monthEvents as $ev) {
@@ -223,7 +223,7 @@
 
     $nextItems = \App\Models\Event::where('starts_at', '>=', now()->startOfDay())->orderBy('starts_at')->take(4)->get()
       ->map(fn ($ev) => ['at' => $ev->starts_at, 'title' => $ev->title, 'color' => $ev->color(), 'allDay' => $ev->all_day])
-      ->concat(\Illuminate\Support\Facades\DB::table('blotters')->whereIn('status', ['summons', 'hearing'])
+      ->concat(\Illuminate\Support\Facades\DB::table('blotters')->whereIn('status', ['summons', 'hearing', 'pangkat'])
         ->where('hearing_at', '>=', now())->orderBy('hearing_at')->take(4)->get(['id', 'hearing_at'])
         ->map(fn ($b) => ['at' => \Illuminate\Support\Carbon::parse($b->hearing_at), 'title' => 'Hearing BR-' . str_pad((string) $b->id, 5, '0', STR_PAD_LEFT), 'color' => $hearingColor, 'allDay' => false]))
       ->sortBy('at')->take(4)->values();
@@ -257,7 +257,7 @@
               @csrf
               <input type="hidden" name="status" value="{{ $key }}">
               <button type="submit" class="team-btn {{ $team['status'] === $key ? 'is-on' : '' }}" aria-pressed="{{ $team['status'] === $key ? 'true' : 'false' }}">
-                <span class="dot" style="background: {{ ['available' => '#3FB37F', 'responding' => '#5B8CFF', 'off' => '#8A93B5'][$key] }}"></span>{{ $label }}
+                <span class="dot" style="background: {{ ['available' => '#3FB37F', 'responding' => '#00A6B6', 'off' => '#8299A0'][$key] }}"></span>{{ $label }}
               </button>
             </form>
           @endforeach
@@ -269,7 +269,7 @@
 
         <!-- Stats -->
         <div class="bento-card card-stat card-total">
-          <div class="stat-icon" style="background:#E7EAFD; color:var(--ref-blue);"><i class="ti ti-clipboard-list"></i></div>
+          <div class="stat-icon" style="background:#E2EEF2; color:var(--ref-blue);"><i class="ti ti-clipboard-list"></i></div>
           <div><div class="stat-number">{{ $counts['total'] }}</div><div class="stat-label">Total Concerns</div></div>
         </div>
         <div class="bento-card card-stat card-pending">
@@ -277,7 +277,7 @@
           <div><div class="stat-number">{{ $counts['pending'] }}</div><div class="stat-label">Pending Review</div></div>
         </div>
         <div class="bento-card card-stat card-inprogress">
-          <div class="stat-icon" style="background:#E1EEFB; color:#0C5FA1;"><i class="ti ti-progress"></i></div>
+          <div class="stat-icon" style="background:#E4EFEE; color:#006B68;"><i class="ti ti-progress"></i></div>
           <div><div class="stat-number">{{ $counts['progress'] }}</div><div class="stat-label">In Progress</div></div>
         </div>
         <div class="bento-card card-stat card-resolved">
@@ -406,7 +406,6 @@
             <div class="legend-row"><span class="legend-dot" style="background:var(--c-pending);"></span> Pending</div>
             <div class="legend-row"><span class="legend-dot" style="background:var(--c-progress);"></span> In Progress</div>
             <div class="legend-row"><span class="legend-dot" style="background:var(--c-resolved);"></span> Resolved</div>
-            <div class="legend-row"><span class="legend-dot" style="border: 2px solid var(--ref-red); background:#fff;"></span> Unverified</div>
           </div>
         </div>
 
@@ -417,7 +416,7 @@
 
   <script>
     // Leaflet map. One pin per saved report that has a location.
-    const map = L.map('concernMap').setView([7.42, 125.70], 14);
+    const map = L.map('concernMap').setView([7.3850, 125.6582], 14);
 
     const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
@@ -467,17 +466,16 @@
     addBasemapSwitch(map, street, 'bottomright');
 
     const pins = @json($pins);
-    const statusColorHex = { pending: '#F5B942', progress: '#4F5FE0', blotter: '#4F5FE0', resolved: '#4CAF50' };
+    const statusColorHex = { pending: '#F5B942', progress: '#007F94', blotter: '#007F94', resolved: '#4CAF50' };
 
     // Escape text before putting it into HTML (reports are typed by residents).
     function esc(v) { const d = document.createElement('div'); d.textContent = v == null ? '' : v; return d.innerHTML; }
 
     function buildIcon(p) {
-      const ring = p.verify === 'unverified' ? ' unverified-ring' : '';
       const color = statusColorHex[p.status] || statusColorHex.pending;
       return L.divIcon({
         className: '',
-        html: `<div class="concern-marker${ring}" style="background:${color};"></div>`,
+        html: `<div class="concern-marker" style="background:${color};"></div>`,
         iconSize: [22, 22],
         iconAnchor: [11, 11]
       });
@@ -527,14 +525,9 @@
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <link href="{{ asset('css/pabarang.css') }}?v=4" rel="stylesheet">
-  <link href="{{ asset('css/pabarang-admin.css') }}?v=4" rel="stylesheet">
+  <link href="{{ asset('css/pabarang.css') }}?v={{ @filemtime(public_path('css/pabarang.css')) }}" rel="stylesheet">
 
-  {{-- Admin static mode: nothing moves. Must stay after the two links above.
-       Bump the "?v=" number whenever you change the CSS. --}}
-  <link href="{{ asset('css/admin-static.css') }}?v=4" rel="stylesheet">
-
-  {{-- Same idea inline, in case admin-static.css is missing or cached. --}}
+  {{-- Admin static mode: dashboard cards do not move. --}}
   <style>
     .admin-layout .bento-card,
     .admin-layout .bento-card:hover,

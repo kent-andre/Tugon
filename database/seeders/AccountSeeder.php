@@ -6,35 +6,40 @@ use App\Models\Admin;
 use App\Models\Resident;
 use Illuminate\Database\Seeder;
 
-// Official accounts and sample residents for testing. Safe to run again.
+// Official accounts and sample residents for testing. Safe to run again: an account that
+// already exists is left as it is, so a re-run never resets a password or re-enables an account.
 // The Punong Barangay account uses ADMIN_EMAIL and ADMIN_PASSWORD from .env.
 class AccountSeeder extends Seeder
 {
     public function run(): void
     {
-        Admin::updateOrCreate(
-            ['email' => strtolower(config('pabarang.admin_email'))],
-            [
-                'name'      => config('pabarang.captain_name'),
-                'position'  => 'Punong Barangay',
-                'password'  => config('pabarang.admin_password'),
-                'role'      => 'captain',
+        $captainEmail = strtolower(trim((string) config('pabarang.admin_email')));
+        $captainPassword = (string) config('pabarang.admin_password');
+
+        if ($captainEmail === '' || $captainPassword === '') {
+            $this->command?->warn('ADMIN_EMAIL or ADMIN_PASSWORD is empty in .env, so no Punong Barangay account was created.');
+        } else {
+            Admin::firstOrCreate(['email' => $captainEmail], [
+                'name' => config('pabarang.captain_name'),
+                'position' => 'Punong Barangay',
+                'password' => $captainPassword,
+                'role' => 'captain',
                 'is_active' => true,
-            ]
-        );
+            ]);
+        }
 
         // Test accounts for the other two roles. Change or delete before the real use.
-        Admin::updateOrCreate(['email' => 'secretary@pabarang.test'], [
+        Admin::firstOrCreate(['email' => 'secretary@pabarang.test'], [
             'name' => 'Ms. Maria L. Santos', 'position' => 'Barangay Secretary',
             'password' => 'Secretary123', 'role' => 'secretary', 'is_active' => true,
         ]);
-        Admin::updateOrCreate(['email' => 'staff@pabarang.test'], [
+        Admin::firstOrCreate(['email' => 'staff@pabarang.test'], [
             'name' => 'Mr. Federico L. Bautista', 'position' => 'Chief Barangay Tanod',
             'password' => 'Staff12345', 'role' => 'staff', 'is_active' => true,
         ]);
 
         // Approved sample resident (replaces the old config/residents.php login).
-        Resident::updateOrCreate(['email' => 'kentandreaguilar@gmail.com'], [
+        Resident::firstOrCreate(['email' => 'kentandreaguilar@gmail.com'], [
             'first_name' => 'Kent Andre', 'last_name' => 'Aguilar', 'birthdate' => '2007-03-15',
             'gender' => 'Male', 'civil_status' => 'Single', 'purok' => 'Purok 1',
             'address' => 'Purok 1, Barangay Alejal', 'contact' => '09171234567',
@@ -43,7 +48,7 @@ class AccountSeeder extends Seeder
         ]);
 
         // Pending sample, so the approve and reject buttons can be tested.
-        Resident::updateOrCreate(['email' => 'juan.delacruz@example.com'], [
+        Resident::firstOrCreate(['email' => 'juan.delacruz@example.com'], [
             'first_name' => 'Juan', 'middle_name' => 'Santos', 'last_name' => 'Dela Cruz',
             'birthdate' => '1990-06-02', 'gender' => 'Male', 'civil_status' => 'Married',
             'occupation' => 'Farmer', 'purok' => 'Purok 3', 'address' => 'Purok 3, Barangay Alejal',

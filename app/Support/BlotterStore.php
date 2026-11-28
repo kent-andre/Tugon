@@ -61,7 +61,7 @@ class BlotterStore
         $row['created_at'] = $b->created_at->toDateTimeString();
         $row['updated_at'] = $b->updated_at->toDateTimeString();
 
-        foreach (['hearing_at', 'summons_sent_at', 'served_at'] as $col) {
+        foreach (['hearing_at', 'summons_sent_at', 'served_at', 'pangkat_at'] as $col) {
             $row[$col] = $b->$col ? $b->$col->toDateTimeString() : null;
         }
 

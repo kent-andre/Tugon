@@ -23,7 +23,8 @@ class TransparencyStats
         $cols = Schema::getColumnListing((new Concern)->getTable());
         $pick = array_values(array_filter(['status', 'category', 'purok', 'created_at', 'updated_at', in_array('resolved_at', $cols, true) ? 'resolved_at' : null]));
 
-        $rows = Concern::query()->get($pick);
+        // Rejected reports (pranks, duplicates) are not real concerns, so they are left out of the totals.
+        $rows = Concern::query()->where('status', '!=', 'rejected')->get($pick);
         $bucket = fn ($s) => self::BUCKET[$s] ?? 'progress';
 
         $total = $rows->count();
@@ -38,21 +39,21 @@ class TransparencyStats
         $zone = $rows->countBy(fn ($c) => $c->purok ?: 'Unspecified')->sortKeys(SORT_NATURAL);
 
         return [
-            'total'      => $total,
-            'resolved'   => $resolved,
-            'rate'       => $total > 0 ? (int) round(($resolved / $total) * 100) : 0,
-            'avgDays'    => $avgDays,
-            'showAvg'    => $resolved >= self::MIN_FOR_AVERAGE,
-            'byStatus'   => [
+            'total' => $total,
+            'resolved' => $resolved,
+            'rate' => $total > 0 ? (int) round(($resolved / $total) * 100) : 0,
+            'avgDays' => $avgDays,
+            'showAvg' => $resolved >= self::MIN_FOR_AVERAGE,
+            'byStatus' => [
                 $rows->filter(fn ($c) => $bucket($c->status) === 'pending')->count(),
                 $rows->filter(fn ($c) => $bucket($c->status) === 'progress')->count(),
                 $resolved,
             ],
-            'catLabels'  => $cat->keys()->values()->all(),
-            'catData'    => $cat->values()->all(),
+            'catLabels' => $cat->keys()->values()->all(),
+            'catData' => $cat->values()->all(),
             'zoneLabels' => $zone->keys()->values()->all(),
-            'zoneData'   => $zone->values()->all(),
-            'asOf'       => now()->format('M j, Y g:i A'),
+            'zoneData' => $zone->values()->all(),
+            'asOf' => now()->format('M j, Y g:i A'),
         ];
     }
 }

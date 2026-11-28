@@ -2,10 +2,10 @@
 
 namespace App\Support\PhotoCheck;
 
+use App\Support\EvidenceFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use App\Support\EvidenceFile;
 use Throwable;
 
 // Runs the photo check for one concern and saves the result on its row.
@@ -34,8 +34,8 @@ class PhotoCheckService
         try {
             $reportedAt = $concern->created_at ? Carbon::parse($concern->created_at) : now();
             $basic = (new BasicPhotoChecker($config))->check($path, [
-                'latitude'    => $concern->latitude,
-                'longitude'   => $concern->longitude,
+                'latitude' => $concern->latitude,
+                'longitude' => $concern->longitude,
                 'reported_at' => $reportedAt->toDateTimeImmutable(),
             ], fn (string $sha, ?string $dhash) => DB::table('concerns')
                 ->where('tracking_code', '!=', $trackingCode)
@@ -46,7 +46,7 @@ class PhotoCheckService
                 ->map(fn ($r) => (array) $r)
                 ->all());
         } catch (Throwable $e) {
-            Log::warning("Photo check failed for {$trackingCode}: " . $e->getMessage());
+            Log::warning("Photo check failed for {$trackingCode}: ".$e->getMessage());
             $this->save($trackingCode, 'error', [
                 BasicPhotoChecker::flag('check_failed', 'Photo could not be checked', 'info'),
             ], 'basic');
@@ -58,7 +58,15 @@ class PhotoCheckService
         $source = 'basic';
         $sensitive = false;
 
-        if (($config['driver'] ?? 'basic') === 'ai') {
+        if (($config['driver'] ?? 'basic') === 'sightengine') {
+            try {
+                $flags = array_merge($flags, (new SightenginePhotoChecker($config['sightengine'] ?? []))->check($path)['flags']);
+                $source = 'basic+ai';
+            } catch (Throwable $e) {
+                Log::warning("Sightengine photo check failed for {$trackingCode}, using basic checks only: ".$e->getMessage());
+                $source = 'basic+ai_failed';
+            }
+        } elseif (($config['driver'] ?? 'basic') === 'ai') {
             try {
                 $ai = (new ClaudePhotoChecker($config['ai'] ?? []))
                     ->check($path, (string) $concern->category, (string) $concern->description);
@@ -66,7 +74,7 @@ class PhotoCheckService
                 $sensitive = $ai['sensitive'];
                 $source = 'basic+ai';
             } catch (Throwable $e) {
-                Log::warning("AI photo check failed for {$trackingCode}, using basic checks only: " . $e->getMessage());
+                Log::warning("AI photo check failed for {$trackingCode}, using basic checks only: ".$e->getMessage());
                 $source = 'basic+ai_failed';
             }
         }
@@ -81,16 +89,16 @@ class PhotoCheckService
     {
         DB::table('concerns')->where('tracking_code', $code)->update([
             'photo_check_status' => $status,
-            'photo_flags'        => json_encode($flags, JSON_UNESCAPED_UNICODE),
-            'photo_sha256'       => $sha,
-            'photo_dhash'        => $dhash,
+            'photo_flags' => json_encode($flags, JSON_UNESCAPED_UNICODE),
+            'photo_sha256' => $sha,
+            'photo_dhash' => $dhash,
             'photo_check_source' => $source,
-            'photo_sensitive'    => $sensitive,
-            'photo_checked_at'   => now(),
+            'photo_sensitive' => $sensitive,
+            'photo_checked_at' => now(),
             // A re-check starts a fresh review
-            'photo_review'       => null,
-            'photo_reviewed_by'  => null,
-            'photo_reviewed_at'  => null,
+            'photo_review' => null,
+            'photo_reviewed_by' => null,
+            'photo_reviewed_at' => null,
         ]);
     }
 }

@@ -15,7 +15,7 @@ class AdminAuthController extends Controller
     public function login(Request $request)
     {
         $data = $request->validate([
-            'email'    => ['required', 'email'],
+            'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
@@ -43,11 +43,13 @@ class AdminAuthController extends Controller
 
     public function logout(Request $request)
     {
-        if (session('admin_logged_in')) { AuditLog::record('Logged out', 'Accounts'); }
+        if (session('admin_logged_in')) {
+            AuditLog::record('Logged out', 'Accounts');
+        }
         $request->session()->forget(['admin_logged_in', 'admin', 'admin_intended_url']);
         $request->session()->regenerate();
 
-        return redirect('/admin-login');
+        return redirect('/admin-login')->with('status', __('You have logged out successfully.'));
     }
 
     private function fail(string $email, string $message)

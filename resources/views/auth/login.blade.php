@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  @include('partials.favicon')
   <meta charset="UTF-8">
   <title>{{ ($role ?? 'resident') === 'admin' ? 'Official Login' : 'Login' }} - Tugon</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ @filemtime(public_path('css/style.css')) }}">
   <style>
     /* LOGIN: the barangay photo on the left under a blue tint, with the seal
        and a short line for residents or officials. The form sits on white on the right. Own class names (lg-*). */
-    :root { --navy: #13204A; --gold: #7FB2FF; --bg: #F2F3F7; --line: #D6DAE4; --ink: #18213F; --muted: #5E6681; --focus: #3D4ED1; }
+    :root { --navy: #002A30; --gold: #22C8D0; --bg: #F2F3F7; --line: #D5DCDD; --ink: #0B2226; --muted: #475B60; --focus: #006E7F; }
 
     body.lg { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: 'Host Grotesk', 'Segoe UI', Arial, sans-serif; }
     .lg h1 { font-family: 'Host Grotesk', 'Segoe UI', Arial, sans-serif; letter-spacing: -0.02em; }
@@ -19,13 +20,13 @@
     .lg-shell { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; }
 
     /* Left: the photo under a blue tint */
-    .lg-photo { position: relative; background: rgba(19,32,74,.72) url('{{ asset('images/barangay.png') }}') center / cover no-repeat; background-blend-mode: multiply; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
+    .lg-photo { position: relative; background: rgba(0,42,48,.72) url('{{ asset('images/barangay.jpg') }}') center / cover no-repeat; background-blend-mode: multiply; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
     .lg-photo-top { padding: 1.5rem; }
     .lg-brand { display: inline-flex; align-items: center; gap: .55rem; color: #fff; text-decoration: none; font-family: 'Host Grotesk', sans-serif; font-weight: 800; font-size: 1.1rem; padding: .45rem .85rem; border-radius: 8px; }
     .lg-copy { padding: 0 2.5rem 3.5rem; }
     .lg-copy img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; background: #fff; border: 3px solid #3FB37F; margin-bottom: 1.1rem; }
     .lg-copy h2 { font-family: 'Host Grotesk', sans-serif; font-weight: 800; font-size: clamp(1.9rem, 2.8vw, 2.6rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 .6rem; color: #fff; max-width: 16ch; }
-    .lg-copy p { margin: 0; color: #D5DBF0; font-size: 1.05rem; max-width: 32rem; }
+    .lg-copy p { margin: 0; color: #D0DFE2; font-size: 1.05rem; max-width: 32rem; }
     /* Resident and official words share one spot and cross-fade */
     .lg-swap { display: grid; }
     .lg-swap > div { grid-area: 1 / 1; transition: opacity .35s ease, transform .35s ease, visibility 0s; }
@@ -40,7 +41,7 @@
       border: 1px solid var(--line); border-radius: 999px; padding: .45rem .95rem .45rem .8rem; transition: border-color .2s, background-color .2s; }
     .lg-home::before { content: ''; width: .5em; height: .5em; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor;
       transform: rotate(45deg); transition: transform .2s ease; }
-    .lg-home:hover { border-color: var(--navy); background: #F3F5FB; }
+    .lg-home:hover { border-color: var(--navy); background: #F2F6F7; }
     .lg-home:hover::before { transform: translateX(-3px) rotate(45deg); }
     .lg-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1rem 1.5rem 3rem; }
     .lg-panel { width: 100%; max-width: 400px; }
@@ -73,7 +74,7 @@
     .lg-label { display: block; font-weight: 700; font-size: .92rem; margin-bottom: .35rem; }
     .lg-input { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: .7rem .85rem; font-size: 1rem; background: #fff; color: var(--ink); min-height: 46px; }
     .lg-input { transition: border-color .2s, box-shadow .2s; }
-    .lg-input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px rgba(61,78,209,.15); }
+    .lg-input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px rgba(0,110,127,.15); }
     .lg-pw { position: relative; }
     .lg-pw .lg-input { padding-right: 4rem; }
     .lg-show { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--focus); font-weight: 700; font-size: .9rem; padding: .35rem .5rem; }
@@ -84,8 +85,15 @@
     .lg-form a:hover { text-decoration: underline; }
     .lg-btn { width: 100%; border: 0; border-radius: 8px; padding: .8rem; background: var(--navy); color: #fff; font-weight: 700; font-size: 1.02rem; }
     .lg-btn { transition: background-color .2s, transform .1s; }
-    .lg-btn:hover { background: #1E2E66; }
+    .lg-btn:hover { background: #003B43; }
     .lg-btn:active { transform: scale(.98); }
+    /* While the form is sending: spinner next to the label, button can't be pressed twice */
+    .lg-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+    .lg-btn[aria-busy="true"] { cursor: progress; opacity: .85; }
+    .lg-spin { display: none; width: 1em; height: 1em; border-radius: 50%; border: 2px solid rgba(255,255,255,.35);
+      border-top-color: #fff; animation: lgSpin .7s linear infinite; }
+    .lg-btn[aria-busy="true"] .lg-spin { display: inline-block; }
+    @keyframes lgSpin { to { transform: rotate(360deg); } }
 
     /* One entrance when the page opens: the words, then the form */
     @keyframes lgIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
@@ -98,6 +106,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
+      .lg-btn[aria-busy="true"] .lg-spin { display: none; }
     }
     .lg-links { text-align: center; font-size: .92rem; color: var(--muted); margin: 1.25rem 0 0; line-height: 1.7; }
 
@@ -116,11 +125,16 @@
       .lg-copy img { width: 60px; height: 60px; margin-bottom: .6rem; }
       .lg-copy h2 { font-size: 1.5rem; }
       .lg-copy p { display: none; }
-      .lg-side-top { position: absolute; top: 0; right: 0; padding: .9rem 1rem; }
-      .lg-home { color: #fff; border-color: rgba(255,255,255,.5); background: rgba(11,21,48,.35); }
-      .lg-home:hover { background: rgba(11,21,48,.55); border-color: #fff; }
+      /* z-index: above the photo's top row (z-index 1, full width), which otherwise swallowed the tap */
+      .lg-side-top { position: absolute; top: 0; right: 0; padding: .9rem 1rem; z-index: 2; }
+      .lg-home { color: #fff; border-color: rgba(255,255,255,.5); background: rgba(3,27,30,.35); }
+      .lg-home:hover { background: rgba(3,27,30,.55); border-color: #fff; }
       .lg-wrap { padding: 1.75rem 1.1rem 2.5rem; align-items: flex-start; }
       .lg-input { font-size: 16px; }
+    }
+    /* Phones: residents only. Officials can still open /admin-login directly. */
+    @media (max-width: 767.98px) {
+      .lg-tabs { display: none; }
     }
   </style>
 </head>
@@ -172,7 +186,7 @@
               @csrf
 
               @if ($role === 'resident' && session('status'))
-                <div class="lg-alert ok">{{ session('status') }}</div>
+                <div class="lg-alert ok" role="status">{{ session('status') }}</div>
               @endif
 
               @if ($role === 'resident' && ($errors->any() || session('error')))
@@ -198,11 +212,11 @@
 
               <p class="lg-forgot"><a href="{{ url('/forgot-password') }}">Forgot password?</a></p>
 
-              <button type="submit" class="lg-btn">Log in</button>
+              <button type="submit" class="lg-btn" data-busy-text="{{ __('Logging in…') }}"><span class="lg-spin" aria-hidden="true"></span><span class="lg-btn-text">Log in</span></button>
 
               <p class="lg-links">
                 No account yet? <a href="{{ url('/register') }}">Register as a resident</a><br>
-                Only reporting a concern? <a href="{{ url('/') }}#report">No account needed</a>
+                Only reporting a concern? <a href="{{ url('/report') }}">No account needed</a>
               </p>
             </form>
 
@@ -210,6 +224,10 @@
             <form class="lg-form" data-role="admin"
                   action="{{ url('/admin-login') }}" method="POST" @if ($role !== 'admin') inert @endif>
               @csrf
+
+              @if ($role === 'admin' && session('status'))
+                <div class="lg-alert ok" role="status">{{ session('status') }}</div>
+              @endif
 
               @if ($role === 'admin' && ($errors->any() || session('error')))
                 <div class="lg-alert bad">
@@ -234,7 +252,7 @@
 
               <p class="lg-forgot">Forgot your password? Ask the Punong Barangay to reset it.</p>
 
-              <button type="submit" class="lg-btn">Log in as official</button>
+              <button type="submit" class="lg-btn" data-busy-text="{{ __('Logging in…') }}"><span class="lg-spin" aria-hidden="true"></span><span class="lg-btn-text">Log in as official</span></button>
             </form>
       </div>
 
@@ -278,9 +296,32 @@
       input.type = show ? 'text' : 'password';
       this.textContent = show ? 'Hide' : 'Show';
     });
+
+    // Log in buttons: show a spinner and "Logging in…" while the form is sending,
+    // and block a second press. Reset when the page comes back from the back button.
+    (function () {
+      var forms = document.querySelectorAll('.lg-form');
+      forms.forEach(function (form) {
+        var btn = form.querySelector('.lg-btn');
+        var label = btn.querySelector('.lg-btn-text');
+        btn.dataset.idleText = label.textContent;
+        form.addEventListener('submit', function (e) {
+          if (btn.getAttribute('aria-busy') === 'true') { e.preventDefault(); return; }
+          btn.setAttribute('aria-busy', 'true');
+          label.textContent = btn.dataset.busyText;
+        });
+      });
+      window.addEventListener('pageshow', function () {
+        forms.forEach(function (form) {
+          var btn = form.querySelector('.lg-btn');
+          btn.removeAttribute('aria-busy');
+          btn.querySelector('.lg-btn-text').textContent = btn.dataset.idleText;
+        });
+      });
+    })();
   </script>
 
-  <link href="{{ asset('css/pabarang.css') }}" rel="stylesheet">
+  <link href="{{ asset('css/pabarang.css') }}?v={{ @filemtime(public_path('css/pabarang.css')) }}" rel="stylesheet">
   <script src="{{ asset('js/pabarang.js') }}"></script>
 </body>
 </html>

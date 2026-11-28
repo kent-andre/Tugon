@@ -1,174 +1,160 @@
+@php
+  $residentName  = session('resident.full_name', 'Resident');
+  $residentEmail = session('resident.email', '');
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Settings - Tugon</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;800&display=swap" rel="stylesheet">
-
+  @include('partials.resident-head', ['title' => 'Settings'])
   <style>
-    :root {
-      --ref-blue: #4F5FE0; --ref-navy-text: #1E2340; --ref-gray-text: #6B7280;
-      --ref-bg: #F5F6FA; --ref-border: #E4E6EF;
-    }
-    body { font-family: 'Lato', sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); }
-
-    /* ===== Sidebar (shared across all resident pages) ===== */
-    :root { --navy: #181a35; --navy-active: #5b52f5; }
-    .main { margin-left: 250px; }
-    .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--navy-active); color: #fff;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 18px 40px 0; }
-
-    .page-wrap { max-width: 680px; margin: 0 auto; padding: 40px 20px; }
-    .settings-card { background: #fff; border: 1px solid var(--ref-border); border-radius: 14px; padding: 28px; margin-bottom: 20px; }
-    .settings-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-    .settings-desc { font-size: 12.5px; color: var(--ref-gray-text); margin-bottom: 18px; }
-    .account-row { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; padding: 8px 0; }
-    .account-row + .account-row { border-top: 1px solid var(--ref-border); }
-    .account-row .label { color: var(--ref-gray-text); }
-
-    /* Larger Text mode: the styles live in the shared sidebar partial (html.large-text),
-       so it applies on every resident page. */
-    .switch-row { padding-left: 56px; min-height: 28px; }
-    .switch-row .form-check-input { width: 42px; height: 22px; margin-left: -56px; margin-top: 0; cursor: pointer; }
-    .switch-row .form-check-label { font-size: 13.5px; font-weight: 600; cursor: pointer; line-height: 22px; }
-    .switch-row + .switch-row { margin-top: 14px; }
-    .switch-hint { font-size: 12px; color: var(--ref-gray-text); margin-top: 2px; }
-
-    /* Appearance: three choices side by side */
-    .theme-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .set-desc { font-size: 14px; color: var(--muted); margin: -4px 0 16px; }
+    .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .theme-opt input { position: absolute; opacity: 0; pointer-events: none; }
-    .theme-opt label {
-      display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; cursor: pointer;
-      border: 2px solid var(--ref-border); border-radius: 12px; font-size: 13px; font-weight: 700; text-align: center;
-    }
-    .theme-opt label i { font-size: 22px; }
-    .theme-opt input:checked + label { border-color: var(--ref-blue); color: var(--ref-blue); box-shadow: 0 0 0 3px rgba(61,78,209,.15); }
-    .theme-opt input:focus-visible + label { outline: 2px solid var(--ref-blue); outline-offset: 2px; }
-    .theme-swatch { width: 44px; height: 28px; border-radius: 6px; border: 1px solid var(--ref-border); }
-    .sw-light { background: linear-gradient(135deg, #FFFFFF 50%, #EEF0F8 50%); }
-    .sw-dark { background: linear-gradient(135deg, #161C33 50%, #0E1324 50%); }
-    .sw-system { background: linear-gradient(135deg, #FFFFFF 50%, #161C33 50%); }
+    .theme-opt label { display: block; cursor: pointer; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 8px; font-size: 14px; font-weight: 600; }
+    .theme-opt label:hover { border-color: var(--ink-2); }
+    .theme-opt input:checked + label { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+    .theme-opt input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .preview { height: 64px; border-radius: 6px; margin-bottom: 8px; display: flex; overflow: hidden; border: 1px solid rgba(0,0,0,.08); }
+    .preview .pv-side { width: 28%; }
+    .preview .pv-body { flex: 1; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .preview .pv-line { height: 6px; border-radius: 3px; }
+    .pv-light .pv-side { background: #022227; } .pv-light .pv-body { background: #F6F6F3; } .pv-light .pv-line { background: #D2D1C8; }
+    .pv-dark .pv-side { background: #031A1F; } .pv-dark .pv-body { background: #101313; } .pv-dark .pv-line { background: #394142; }
+    .pv-system { background: linear-gradient(90deg, #022227 28%, #F6F6F3 28%, #F6F6F3 64%, #101313 64%); }
+    .pv-line.short { width: 55%; }
 
-    .pw-form .form-label { font-size: 13px; font-weight: 600; }
+    .switch.form-switch { padding-left: 0; }
+    .switch { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 14px 0; }
+    .switch + .switch { border-top: 1px solid var(--line); }
+    .switch:first-of-type { padding-top: 0; }
+    .switch:last-of-type { padding-bottom: 0; }
+    .switch label { font-size: 15px; font-weight: 600; cursor: pointer; }
+    .switch .hint { display: block; }
+    .switch .form-check-input { width: 42px; height: 24px; margin: 2px 0 0; cursor: pointer; float: none; flex-shrink: 0; }
+    @media (max-width: 575.98px) { .themes { grid-template-columns: 1fr 1fr 1fr; gap: 6px; } .theme-opt label { font-size: 13px; padding: 6px; } }
   </style>
 </head>
 <body>
-
-  @php
-    $residentName  = session('resident.full_name', 'Resident');
-    $residentEmail = session('resident.email', '');
-  @endphp
-
   @include('partials.resident-sidebar')
 
-  <div class="main">
-    <div class="top-bar">
-      <h5 class="fw-bold mb-0">Settings</h5>
-    </div>
+  <main class="main">
+    <div class="page page-narrow">
+      <header class="page-head">
+        <div><h1>Settings</h1></div>
+      </header>
 
-  <div class="page-wrap">
-    <h3 class="fw-bold mb-4">Settings</h3>
-
-    {{-- Read-only. Comes from the login session for now. --}}
-    <div class="settings-card">
-      <div class="settings-title">Account</div>
-      <div class="settings-desc">Your login details. To correct them, send a request from your profile.</div>
-      <div class="account-row"><span class="label">Name</span><span class="fw-bold">{{ $residentName }}</span></div>
-      <div class="account-row"><span class="label">Login email</span><span class="fw-bold">{{ $residentEmail }}</span></div>
-      <a href="{{ url('/profile') }}" class="btn btn-outline-secondary btn-sm mt-3"><i class="ti ti-user"></i> Go to My Profile</a>
-    </div>
-
-    {{-- Appearance and Accessibility are remembered in this browser and applied
-         on every resident page by the sidebar partial. --}}
-    <div class="settings-card">
-      <div class="settings-title">Appearance</div>
-      <div class="settings-desc">Choose how Tugon looks on this device.</div>
-      <div class="theme-opts" role="radiogroup" aria-label="Theme">
-        <div class="theme-opt">
-          <input type="radio" name="theme" id="themeLight" value="light">
-          <label for="themeLight"><span class="theme-swatch sw-light"></span><i class="ti ti-sun"></i>Light</label>
+      <section class="panel">
+        <div class="panel-head"><h2><span class="glyph c-blue"><i class="ti ti-user"></i></span>Account</h2><a href="{{ url('/profile') }}">View profile</a></div>
+        <div class="panel-pad">
+          <dl class="summary">
+            <div><dt>Name</dt><dd>{{ $residentName }}</dd></div>
+            <div><dt>Login email</dt><dd>{{ $residentEmail }}</dd></div>
+          </dl>
+          <p class="hint mt-3 mb-0">To change these, send a correction request from your profile.</p>
         </div>
-        <div class="theme-opt">
-          <input type="radio" name="theme" id="themeDark" value="dark">
-          <label for="themeDark"><span class="theme-swatch sw-dark"></span><i class="ti ti-moon"></i>Dark</label>
+      </section>
+
+      {{-- Appearance and accessibility are saved in this browser and applied by partials/resident-head. --}}
+      <section class="panel">
+        <div class="panel-head"><h2><span class="glyph c-blue"><i class="ti ti-sun-moon"></i></span>Appearance</h2></div>
+        <div class="panel-pad">
+          <div class="themes" role="radiogroup" aria-label="Theme">
+            <div class="theme-opt">
+              <input type="radio" name="theme" id="themeLight" value="light">
+              <label for="themeLight"><span class="preview pv-light" aria-hidden="true"><span class="pv-side"></span><span class="pv-body"><span class="pv-line"></span><span class="pv-line short"></span></span></span>Light</label>
+            </div>
+            <div class="theme-opt">
+              <input type="radio" name="theme" id="themeDark" value="dark">
+              <label for="themeDark"><span class="preview pv-dark" aria-hidden="true"><span class="pv-side"></span><span class="pv-body"><span class="pv-line"></span><span class="pv-line short"></span></span></span>Dark</label>
+            </div>
+            <div class="theme-opt">
+              <input type="radio" name="theme" id="themeSystem" value="system">
+              <label for="themeSystem"><span class="preview pv-system" aria-hidden="true"></span>Match device</label>
+            </div>
+          </div>
         </div>
-        <div class="theme-opt">
-          <input type="radio" name="theme" id="themeSystem" value="system">
-          <label for="themeSystem"><span class="theme-swatch sw-system"></span><i class="ti ti-device-mobile"></i>Match my device</label>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2><span class="glyph c-blue"><i class="ti ti-accessible"></i></span>Accessibility</h2></div>
+        <div class="panel-pad">
+          <div class="switch form-switch">
+            <div><label for="largeTextToggle">Larger text</label><span class="hint">Text and buttons about 15% bigger.</span></div>
+            <input class="form-check-input" type="checkbox" role="switch" id="largeTextToggle">
+          </div>
+          <div class="switch form-switch">
+            <div><label for="reduceMotionToggle">Reduce motion</label><span class="hint">Turns off animations and smooth scrolling.</span></div>
+            <input class="form-check-input" type="checkbox" role="switch" id="reduceMotionToggle">
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <div class="settings-card">
-      <div class="settings-title">Accessibility</div>
-      <div class="settings-desc">Make Tugon easier to read and use.</div>
-      <div class="form-check form-switch switch-row">
-        <input class="form-check-input" type="checkbox" role="switch" id="largeTextToggle">
-        <label class="form-check-label" for="largeTextToggle">Larger Text</label>
-        <div class="switch-hint">Makes text and buttons about 15% bigger.</div>
-      </div>
-      <div class="form-check form-switch switch-row">
-        <input class="form-check-input" type="checkbox" role="switch" id="reduceMotionToggle">
-        <label class="form-check-label" for="reduceMotionToggle">Reduce motion</label>
-        <div class="switch-hint">Turns off animations and smooth scrolling.</div>
-      </div>
-    </div>
-
-    {{-- Saved to the database by Resident\AccountController@updatePassword --}}
-    <div class="settings-card" id="password">
-      <div class="settings-title">Change Password</div>
-      <div class="settings-desc">Use 8 or more characters with uppercase and lowercase letters, a number and a symbol. You stay logged in on this device.</div>
-
-      @if (session('password_status'))
-        <div class="alert alert-success py-2" role="status">{{ session('password_status') }}</div>
+      {{-- Phone notifications: saved by Resident\PushSubscriptionController, sent by App\Jobs\SendResidentPush --}}
+      @if (config('services.webpush.public_key'))
+      <section class="panel" id="notifications">
+        <div class="panel-head"><h2><span class="glyph c-blue"><i class="ti ti-bell"></i></span>{{ __('Notifications') }}</h2></div>
+        <div class="panel-pad">
+          <div class="switch form-switch">
+            <div><label for="pushToggle">{{ __('Phone notifications') }}</label><span class="hint">{{ __('Get a notification on this phone when your document request or report is updated.') }}</span></div>
+            <input class="form-check-input" type="checkbox" role="switch" id="pushToggle" disabled>
+          </div>
+          <p class="hint mt-2 mb-0" id="pushHint" role="status"></p>
+        </div>
+      </section>
       @endif
-      @if ($errors->any())
-        <div class="alert alert-danger py-2">{{ $errors->first() }}</div>
-      @endif
 
-      <form method="POST" action="{{ url('/settings/password') }}" class="pw-form" id="pwForm">
-        @csrf
-        <div class="mb-3">
-          <label for="current_password" class="form-label">Current password</label>
-          <input type="password" class="form-control" id="current_password" name="current_password" required autocomplete="current-password">
+      {{-- Saved by Resident\AccountController@updatePassword --}}
+      <section class="panel" id="password">
+        <div class="panel-head"><h2><span class="glyph c-blue"><i class="ti ti-lock"></i></span>Password</h2></div>
+        <div class="panel-pad">
+          <p class="set-desc">At least 8 characters with upper and lower case letters, a number and a symbol. You stay logged in on this device.</p>
+
+          @if (session('password_status'))
+            <div class="notice notice-ok mb-3" role="status"><i class="ti ti-circle-check"></i><span>{{ session('password_status') }}</span></div>
+          @endif
+          @if ($errors->any())
+            <div class="notice notice-danger mb-3" role="alert"><i class="ti ti-alert-circle"></i><span>{{ $errors->first() }}</span></div>
+          @endif
+
+          <form method="POST" action="{{ url('/settings/password') }}" id="pwForm">
+            @csrf
+            <div class="mb-3">
+              <label for="current_password" class="form-label">Current password</label>
+              <input type="password" class="form-control" id="current_password" name="current_password" required autocomplete="current-password">
+            </div>
+            <div class="mb-3">
+              <label for="new_password" class="form-label">New password</label>
+              <input type="password" class="form-control" id="new_password" name="password" minlength="8" required autocomplete="new-password">
+            </div>
+            <div class="mb-3">
+              <label for="new_password_confirmation" class="form-label">Confirm new password</label>
+              <input type="password" class="form-control" id="new_password_confirmation" name="password_confirmation" minlength="8" required autocomplete="new-password">
+              <p id="pwMatch" class="d-none field-error">The two new passwords don't match.</p>
+              @include('partials.password-strength', ['input' => 'new_password', 'confirm' => 'new_password_confirmation', 'personal' => [$residentName, $residentEmail]])
+            </div>
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+              <button type="submit" class="btn btn-primary" id="pwSave">Update password</button>
+              <label class="hint d-inline-flex align-items-center gap-2" style="cursor:pointer;">
+                <input type="checkbox" class="form-check-input m-0" id="pwShow"> Show passwords
+              </label>
+            </div>
+          </form>
+          <p class="hint mt-3 mb-0">Forgot your current password? Log out and use <a href="{{ url('/forgot-password') }}">Forgot password</a> on the login page.</p>
         </div>
-        <div class="mb-3">
-          <label for="new_password" class="form-label">New password</label>
-          <input type="password" class="form-control" id="new_password" name="password" minlength="8" required autocomplete="new-password">
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2><span class="glyph c-blue"><i class="ti ti-lifebuoy"></i></span>Help</h2><a href="{{ url('/faq') }}">Help &amp; FAQ</a></div>
+        <div class="panel-pad">
+          <dl class="summary">
+            <div><dt>Barangay office</dt><dd><a href="tel:+639123456789">+63 912 345 6789</a></dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:barangayalejal@gmail.com">barangayalejal@gmail.com</a></dd></div>
+            <div><dt>Getting started</dt><dd><a href="{{ url('/home?tour=1') }}"><i class="ti ti-route me-1"></i>Replay the welcome tour</a></dd></div>
+          </dl>
         </div>
-        <div class="mb-3">
-          <label for="new_password_confirmation" class="form-label">Type the new password again</label>
-          <input type="password" class="form-control" id="new_password_confirmation" name="password_confirmation" minlength="8" required autocomplete="new-password">
-          <p id="pwMatch" class="d-none text-danger mt-2 mb-0" style="font-size:12px;">The two new passwords do not match.</p>
-          @include('partials.password-strength', ['input' => 'new_password', 'confirm' => 'new_password_confirmation', 'personal' => [$residentName, $residentEmail]])
-        </div>
-        <div class="d-flex align-items-center gap-3 flex-wrap">
-          <button type="submit" class="btn btn-sm" id="pwSave" style="background: var(--ref-blue); color: #fff; font-weight: 700; padding: 8px 16px;">Save new password</button>
-          <label class="form-check-label" style="font-size: 12.5px; cursor: pointer;">
-            <input type="checkbox" class="form-check-input me-1" id="pwShow"> Show passwords
-          </label>
-        </div>
-      </form>
-      <p class="mt-3 mb-0" style="font-size: 12.5px; color: var(--ref-gray-text);">
-        Forgot your current password? Log out and use <a href="{{ url('/forgot-password') }}" style="color: var(--ref-blue); font-weight: 600;">Forgot password</a> on the login page.
-      </p>
+      </section>
     </div>
-
-    <div class="settings-card">
-      <div class="settings-title">Need Help?</div>
-      <div class="settings-desc">For changes to your verified details, or anything else about your account, contact the barangay office.</div>
-      <p style="font-size: 13.5px; margin-bottom: 4px;"><i class="ti ti-phone-call" style="color: var(--ref-blue);"></i> +63 912 345 6789</p>
-      <p style="font-size: 13.5px; margin-bottom: 10px;"><i class="ti ti-mail" style="color: var(--ref-blue);"></i> barangayalejal@gmail.com</p>
-      <a href="{{ url('/faq') }}" style="font-size: 13px; font-weight: 700; color: var(--ref-blue); text-decoration: none;">Read the FAQ</a>
-    </div>
-
-  </div>
-  </div>
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
@@ -177,7 +163,7 @@
       function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
       function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
-      // The sidebar partial already applied the saved choices to <html>; match the controls to them.
+      // resident-head already applied the saved choices to <html>; match the controls to them.
       var large = document.getElementById('largeTextToggle');
       large.checked = html.classList.contains('large-text');
       large.addEventListener('change', function () {
@@ -201,7 +187,7 @@
         });
       });
 
-      // Change password: show/hide, and catch a mismatch before sending
+      // Password: show/hide, and catch a mismatch before sending
       var pw = document.getElementById('new_password'), pw2 = document.getElementById('new_password_confirmation');
       document.getElementById('pwShow').addEventListener('change', function () {
         ['current_password', 'new_password', 'new_password_confirmation'].forEach(function (id) {
@@ -220,14 +206,69 @@
         b.disabled = true; b.textContent = 'Saving...';
       });
 
-      // After saving (or an error), bring the password card into view
+      @if (config('services.webpush.public_key'))
+      // Web Push switch. Needs https; on iPhone only once Tugon is added to the Home Screen.
+      var push = document.getElementById('pushToggle');
+      if (push) {
+        var pushHint = document.getElementById('pushHint');
+        var pushKey = @json(config('services.webpush.public_key'));
+        var pushText = {
+          unsupported: @json(__('This browser can\'t show notifications. On iPhone, add Tugon to your Home Screen first.')),
+          blocked: @json(__('Notifications are blocked. Allow them for this site in your browser settings.')),
+          on: @json(__('On for this phone.')),
+          failed: @json(__('Couldn\'t change notifications. Check your connection and try again.')),
+        };
+        var pushHeaders = { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': @json(csrf_token()), 'Accept': 'application/json' };
+        var keyBytes = function (b64) {
+          var s = atob((b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+          return Uint8Array.from(s, function (ch) { return ch.charCodeAt(0); });
+        };
+
+        if (!window.isSecureContext || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+          pushHint.textContent = pushText.unsupported;
+        } else {
+          navigator.serviceWorker.register(@json(asset('sw.js'))).then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+            reg.pushManager.getSubscription().then(function (sub) {
+              push.checked = !!sub && Notification.permission === 'granted';
+              push.disabled = Notification.permission === 'denied';
+              pushHint.textContent = Notification.permission === 'denied' ? pushText.blocked : (push.checked ? pushText.on : '');
+            });
+
+            push.addEventListener('change', function () {
+              var turnOn = push.checked;
+              push.disabled = true;
+              var work = turnOn
+                ? Notification.requestPermission().then(function (perm) {
+                    if (perm !== 'granted') { throw new Error('blocked'); }
+                    return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(pushKey) });
+                  }).then(function (sub) {
+                    return fetch(@json(route('resident.push.subscribe')), { method: 'POST', headers: pushHeaders, body: JSON.stringify(sub) });
+                  })
+                : reg.pushManager.getSubscription().then(function (sub) {
+                    if (!sub) { return null; }
+                    return fetch(@json(route('resident.push.unsubscribe')), { method: 'POST', headers: pushHeaders, body: JSON.stringify({ endpoint: sub.endpoint }) })
+                      .then(function () { return sub.unsubscribe(); });
+                  });
+
+              work.then(function (res) {
+                if (res && res.ok === false) { throw new Error('failed'); }
+                pushHint.textContent = turnOn ? pushText.on : '';
+              }).catch(function (e) {
+                push.checked = !turnOn;
+                pushHint.textContent = e.message === 'blocked' ? pushText.blocked : pushText.failed;
+              }).then(function () {
+                push.disabled = Notification.permission === 'denied';
+              });
+            });
+          }).catch(function () { pushHint.textContent = pushText.unsupported; });
+        }
+      }
+      @endif
+
       @if (session('password_status') || $errors->any())
         document.getElementById('password').scrollIntoView({ block: 'center' });
       @endif
     })();
   </script>
-
-  <link href="{{ asset('css/pabarang.css') }}" rel="stylesheet">
-  <script src="{{ asset('js/pabarang.js') }}"></script>
 </body>
 </html>

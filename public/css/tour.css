@@ -1,0 +1,102 @@
+/* Tugon guided tour (public/js/tour.js): a lit-up spot on a dimmed page, a small bubble with an arrow
+   pointing at it, and a hand marker showing where to press. A dark bubble in the resident dark theme.
+   Motion: transform and opacity only, 200-400ms; none at all on weak devices (.pbt-calm) or with reduced motion. */
+.pbt {
+  --pbt-bg: #FFFFFF; --pbt-ink: #022127; --pbt-muted: #485B5F; --pbt-line: #D9E2E5;
+  --pbt-brand: #006E7F; --pbt-brand-hover: #005563; --pbt-tint: #E2EEF2;
+  --pbt-ease: cubic-bezier(.2, .8, .2, 1);
+  position: fixed; inset: 0; z-index: 3000; font-family: 'Host Grotesk', 'Segoe UI', system-ui, Arial, sans-serif;
+}
+html[data-theme="dark"] .pbt {
+  --pbt-bg: #1A2021; --pbt-ink: #F0F1F3; --pbt-muted: #B2B9BA; --pbt-line: #333B3C;
+  --pbt-brand: #00A5B2; --pbt-brand-hover: #00BACB; --pbt-tint: #193033;
+}
+.pbt-blocker { position: absolute; inset: 0; }
+
+/* The highlight: a clear window cut out of the dimmed page. It jumps from step to step
+   (no animated size or position, which would repaint the whole screen on budget phones). */
+.pbt-spot {
+  position: fixed; pointer-events: none; border-radius: 14px;
+  box-shadow: 0 0 0 9999px rgba(3, 13, 16, .62), 0 0 0 3px rgba(255, 255, 255, .95);
+}
+.pbt-spot.is-none { top: 50%; left: 50%; width: 0; height: 0; box-shadow: 0 0 0 9999px rgba(3, 13, 16, .62); }
+
+/* Where to press: a small hand on the lit-up button, tapping twice when the step opens */
+.pbt-tap {
+  position: fixed; width: 36px; height: 36px; margin: -6px 0 0 -14px; pointer-events: none;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--pbt-brand); color: #fff; font-size: 21px; box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(1, 11, 14, .35);
+}
+.pbt-tap[hidden] { display: none; }
+.pbt-tap.is-on { animation: pbtTap 300ms var(--pbt-ease) 4 alternate; }
+@keyframes pbtTap { to { transform: translateY(-6px) scale(.9); } }
+
+/* The bubble */
+.pbt-pop {
+  position: fixed; width: 300px; max-width: calc(100vw - 24px); padding: 14px 16px 12px;
+  background: var(--pbt-bg); color: var(--pbt-ink); border: 1px solid var(--pbt-line); border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(1, 11, 14, .28);
+}
+.pbt-pop.pbt-in { animation: pbtIn 240ms var(--pbt-ease); }
+@keyframes pbtIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Arrow from the bubble to the highlight; --arrow is its distance along the edge (set by tour.js) */
+.pbt-pop[data-side]::before {
+  content: ''; position: absolute; width: 12px; height: 12px; background: var(--pbt-bg);
+  border: 1px solid var(--pbt-line); transform: rotate(45deg);
+}
+.pbt-pop[data-side="bottom"]::before { top: -7px; left: calc(var(--arrow) - 6px); border-right: 0; border-bottom: 0; }
+.pbt-pop[data-side="top"]::before { bottom: -7px; left: calc(var(--arrow) - 6px); border-left: 0; border-top: 0; }
+.pbt-pop[data-side="right"]::before { left: -7px; top: calc(var(--arrow) - 6px); border-top: 0; border-right: 0; }
+.pbt-pop[data-side="left"]::before { right: -7px; top: calc(var(--arrow) - 6px); border-bottom: 0; border-left: 0; }
+
+/* Welcome and finish: a card in the middle of the screen */
+.pbt-pop.is-center { inset: 0; margin: auto; width: 380px; height: fit-content; text-align: center; padding: 26px 24px 16px; }
+.pbt-pop.is-center .pbt-icon { margin: 0 auto 12px; width: 52px; height: 52px; font-size: 26px; border-radius: 14px; }
+.pbt-pop.is-center .pbt-foot, .pbt-pop.is-center .pbt-links { justify-content: center; }
+.pbt-pop.is-center .pbt-dots { display: none; }
+.pbt-pop.is-center .pbt-title { font-size: 20px; padding: 0; }
+
+.pbt-x { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--pbt-muted); display: grid; place-items: center; font-size: 18px; cursor: pointer; }
+.pbt-x:hover { background: var(--pbt-tint); color: var(--pbt-ink); }
+.pbt-icon { display: grid; place-items: center; border-radius: 11px; background: var(--pbt-tint); color: var(--pbt-brand); }
+.pbt-count { font-size: 12.5px; font-weight: 700; color: var(--pbt-brand); letter-spacing: .02em; margin-bottom: 2px; }
+.pbt-title { font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; margin: 0 0 4px; color: var(--pbt-ink); padding-right: 28px; }
+.pbt-text { font-size: 14px; line-height: 1.5; color: var(--pbt-muted); margin: 0; }
+.pbt-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+.pbt-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.pbt-dots { display: flex; gap: 5px; margin-right: auto; }
+.pbt-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--pbt-line); }
+.pbt-dots i.past { background: var(--pbt-muted); opacity: .45; }
+.pbt-dots i.on { width: 18px; border-radius: 4px; background: var(--pbt-brand); }
+
+.pbt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 10px;
+  font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+.pbt-primary { background: var(--pbt-brand); color: #fff; }
+.pbt-primary:hover { background: var(--pbt-brand-hover); color: #fff; }
+.pbt-ghost { background: transparent; color: var(--pbt-ink); border-color: var(--pbt-line); }
+.pbt-ghost:hover { background: var(--pbt-tint); color: var(--pbt-ink); }
+.pbt :focus-visible { outline: 2px solid var(--pbt-brand); outline-offset: 2px; }
+
+/* Fallback when the highlight is too big to sit beside: the bubble pins to the top or bottom edge */
+.pbt-pop.is-sheet { left: 12px; right: 12px; width: auto; max-width: none; }
+.pbt-pop.is-sheet.is-bottom { top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); }
+.pbt-pop.is-sheet.is-top { top: 12px; bottom: auto; }
+
+@media (max-width: 575.98px) {
+  .pbt-pop.is-center { width: calc(100vw - 24px); }
+  .pbt-foot .pbt-btn { flex: 1 1 auto; }
+  .pbt-dots { display: none; }
+}
+
+.pbt.pbt-out { opacity: 0; transition: opacity 200ms var(--pbt-ease); }
+
+/* Weak devices and reduced motion: everything appears in its final state */
+.pbt-calm .pbt-pop, .pbt-calm .pbt-tap { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .pbt-pop, .pbt-tap { animation: none !important; }
+  .pbt.pbt-out { transition: none; }
+}
+html.reduce-motion .pbt-pop, html.reduce-motion .pbt-tap { animation: none !important; }

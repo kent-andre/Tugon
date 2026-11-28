@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Phone notifications (Web Push) for residents. Empty public key = turned off.
+    'webpush' => [
+        'subject' => env('VAPID_SUBJECT', env('APP_URL')),
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+    ],
+
 ];

@@ -17,13 +17,13 @@ class EmergencyTeamController extends Controller
         abort_unless(session()->has('admin.name'), 403);
 
         $data = $request->validate([
-            'status' => ['required', 'in:' . implode(',', array_keys(EmergencyTeam::STATUSES))],
+            'status' => ['required', 'in:'.implode(',', array_keys(EmergencyTeam::STATUSES))],
         ]);
 
         EmergencyTeam::set($data['status'], session('admin.name'));
         Audit::log('Set emergency team status', EmergencyTeam::STATUSES[$data['status']][0]);
 
-        return back()->with('team_saved', 'Emergency team status set to ' . EmergencyTeam::STATUSES[$data['status']][0] . '.');
+        return back()->with('team_saved', 'Emergency team status set to '.EmergencyTeam::STATUSES[$data['status']][0].'.');
     }
 
     // Small public answer the landing page checks every minute, so residents see changes without reloading
@@ -32,8 +32,8 @@ class EmergencyTeamController extends Controller
         $t = EmergencyTeam::current();
 
         return response()->json([
-            'status'  => $t['status'],
-            'text'    => $t['public'],
+            'status' => $t['status'],
+            'text' => __($t['public']), // in the visitor's language (SetLocale)
             'updated' => $t['updated'],
         ])->header('Cache-Control', 'no-store');
     }

@@ -12,16 +12,14 @@ class BasicPhotoChecker
     private const EDITORS = ['photoshop', 'lightroom', 'gimp', 'snapseed', 'picsart',
         'canva', 'pixlr', 'facetune', 'meitu', 'photoroom', 'remini', 'affinity'];
 
-    public function __construct(private array $config)
-    {
-    }
+    public function __construct(private array $config) {}
 
     /**
-     * @param string        $path        Full path of the saved photo
-     * @param array         $report      ['latitude' => ?float, 'longitude' => ?float, 'reported_at' => \DateTimeInterface]
-     * @param callable|null $findMatches fn(string $sha256, ?string $dhash): array of
-     *                                   ['tracking_code' => ..., 'photo_sha256' => ..., 'photo_dhash' => ...]
-     *                                   for earlier concerns (exclude this one)
+     * @param  string  $path  Full path of the saved photo
+     * @param  array  $report  ['latitude' => ?float, 'longitude' => ?float, 'reported_at' => \DateTimeInterface]
+     * @param  callable|null  $findMatches  fn(string $sha256, ?string $dhash): array of
+     *                                      ['tracking_code' => ..., 'photo_sha256' => ..., 'photo_dhash' => ...]
+     *                                      for earlier concerns (exclude this one)
      * @return array{sha256: string, dhash: ?string, flags: array}
      */
     public function check(string $path, array $report, ?callable $findMatches = null): array
@@ -65,7 +63,7 @@ class BasicPhotoChecker
         if ($width && $height && min($width, $height) < $minDim) {
             $flags[] = self::flag('too_small', "Very small image ({$width}×{$height} px)", 'medium');
         } elseif ($bytes < $minBytes) {
-            $flags[] = self::flag('too_small', 'Very small file (' . round($bytes / 1024) . ' KB)', 'medium');
+            $flags[] = self::flag('too_small', 'Very small file ('.round($bytes / 1024).' KB)', 'medium');
         }
 
         // EXIF date
@@ -74,7 +72,7 @@ class BasicPhotoChecker
             $ageDays = ($report['reported_at']->getTimestamp() - $taken->getTimestamp()) / 86400;
             $maxAge = (int) ($this->config['max_photo_age_days'] ?? 30);
             if ($ageDays > $maxAge) {
-                $flags[] = self::flag('old_photo', 'Photo was taken ' . self::ago($ageDays) . ' before the report (' . $taken->format('M j, Y') . ')', 'medium');
+                $flags[] = self::flag('old_photo', 'Photo was taken '.self::ago($ageDays).' before the report ('.$taken->format('M j, Y').')', 'medium');
             } elseif ($ageDays < -1) {
                 $flags[] = self::flag('future_date', 'Photo date is after the report date (camera clock may be wrong)', 'weak');
             }
@@ -86,12 +84,12 @@ class BasicPhotoChecker
             if (isset($report['latitude'], $report['longitude'])) {
                 $km = self::distanceKm($gps[0], $gps[1], (float) $report['latitude'], (float) $report['longitude']);
                 if ($km > (float) ($this->config['max_km_from_pin'] ?? 1)) {
-                    $flags[] = self::flag('far_from_pin', 'Photo location is ' . self::km($km) . ' from the map pin', 'medium');
+                    $flags[] = self::flag('far_from_pin', 'Photo location is '.self::km($km).' from the map pin', 'medium');
                 }
             } else {
                 $km = self::distanceKm($gps[0], $gps[1], (float) $this->config['center_lat'], (float) $this->config['center_lng']);
                 if ($km > (float) ($this->config['max_km_from_center'] ?? 3)) {
-                    $flags[] = self::flag('outside_barangay', 'Photo location is ' . self::km($km) . ' from the barangay center', 'medium');
+                    $flags[] = self::flag('outside_barangay', 'Photo location is '.self::km($km).' from the barangay center', 'medium');
                 }
             }
         }
@@ -114,7 +112,7 @@ class BasicPhotoChecker
         $software = strtolower((string) ($exif['Software'] ?? ''));
         foreach (self::EDITORS as $editor) {
             if ($software !== '' && str_contains($software, $editor)) {
-                $flags[] = self::flag('edited', 'Saved by an editing app (' . trim($exif['Software']) . ')', 'weak');
+                $flags[] = self::flag('edited', 'Saved by an editing app ('.trim($exif['Software']).')', 'weak');
                 break;
             }
         }
@@ -274,10 +272,39 @@ class BasicPhotoChecker
         return $flag;
     }
 
+    // Most memory GD may use to open one photo (about 200 megapixels).
+    private const MAX_DECODE_BYTES = 1024 * 1024 * 1024;
+
+    /**
+     * Raises the memory limit so GD can open this image, or returns false when it is
+     * too large to open safely. Running out of memory is a fatal error that cannot be
+     * caught, so a huge photo would otherwise stop the queue worker mid-check.
+     */
+    public static function reserveMemoryFor(string $path): bool
+    {
+        $info = @getimagesize($path);
+        if (! $info) {
+            return true; // Not an image GD can size; imagecreatefromstring() then fails cleanly
+        }
+
+        // GD keeps about 4 bytes per pixel; add the file read into memory and working room.
+        $needed = $info[0] * $info[1] * 5 + (int) @filesize($path) + memory_get_usage() + 32 * 1024 * 1024;
+        if ($needed > self::MAX_DECODE_BYTES) {
+            return false;
+        }
+
+        $limit = @ini_parse_quantity((string) ini_get('memory_limit'));
+        if ($limit !== -1 && $limit < $needed) {
+            @ini_set('memory_limit', (string) $needed);
+        }
+
+        return true;
+    }
+
     // 64-bit difference hash as 16 hex chars, or null if GD cannot read the image.
     public static function dhash(string $path): ?string
     {
-        if (! function_exists('imagecreatefromstring')) {
+        if (! function_exists('imagecreatefromstring') || ! self::reserveMemoryFor($path)) {
             return null;
         }
         $data = @file_get_contents($path);
@@ -394,18 +421,18 @@ class BasicPhotoChecker
 
     private static function km(float $km): string
     {
-        return $km < 10 ? number_format($km, 1) . ' km' : number_format($km) . ' km';
+        return $km < 10 ? number_format($km, 1).' km' : number_format($km).' km';
     }
 
     private static function ago(float $days): string
     {
         if ($days >= 730) {
-            return floor($days / 365) . ' years';
+            return floor($days / 365).' years';
         }
         if ($days >= 60) {
-            return floor($days / 30) . ' months';
+            return floor($days / 30).' months';
         }
 
-        return floor($days) . ' days';
+        return floor($days).' days';
     }
 }

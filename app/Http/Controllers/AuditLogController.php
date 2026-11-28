@@ -9,13 +9,14 @@ class AuditLogController extends Controller
 {
     // Filter dropdown. The keys are also the badge color classes in the view.
     private const CATEGORIES = [
-        'concerns'      => 'Concerns',
-        'documents'     => 'Documents',
-        'blotters'      => 'Blotters',
+        'concerns' => 'Concerns',
+        'documents' => 'Documents',
+        'blotters' => 'Blotters',
         'announcements' => 'Announcements',
-        'officials'     => 'Officials',
-        'accounts'      => 'Accounts',
-        'system'        => 'System',
+        'officials' => 'Officials',
+        'calendar' => 'Calendar',
+        'accounts' => 'Accounts',
+        'system' => 'System',
     ];
 
     // Only the latest rows are loaded so the page stays fast.
@@ -32,24 +33,24 @@ class AuditLogController extends Controller
                 $at = Carbon::parse($r->created_at);
 
                 return [
-                    'at'       => $at->format('M j, Y, g:i A'),
-                    'ts'       => $at->getTimestampMs(),
-                    'action'   => $r->action,
-                    'actor'    => $r->actor ?? $this->noActorLabel($r->action),
+                    'at' => $at->format('M j, Y, g:i A'),
+                    'ts' => $at->getTimestampMs(),
+                    'action' => $r->action,
+                    'actor' => $r->actor ?? $this->noActorLabel($r->action),
                     'category' => $this->key($r->category),
-                    'ip'       => $r->ip_address ?? '',
+                    'ip' => $r->ip_address ?? '',
                 ];
             })
             ->all();
 
         return view('admin.audit-log', [
-            'logs'           => $logs,
-            'totalCount'     => DB::table('audit_logs')->count(),
-            'todayCount'     => DB::table('audit_logs')->whereDate('created_at', today())->count(),
-            'weekCount'      => DB::table('audit_logs')->where('created_at', '>=', now()->subDays(7))->count(),
-            'failedCount'    => DB::table('audit_logs')->where('action', 'like', 'Failed login%')->count(),
+            'logs' => $logs,
+            'totalCount' => DB::table('audit_logs')->count(),
+            'todayCount' => DB::table('audit_logs')->whereDate('created_at', today())->count(),
+            'weekCount' => DB::table('audit_logs')->where('created_at', '>=', now()->subDays(7))->count(),
+            'failedCount' => DB::table('audit_logs')->where('action', 'like', 'Failed login%')->count(),
             'categoryLabels' => self::CATEGORIES,
-            'limit'          => self::LIMIT,
+            'limit' => self::LIMIT,
         ]);
     }
 
@@ -75,6 +76,6 @@ class AuditLogController extends Controller
             return $k;
         }
 
-        return isset(self::CATEGORIES[$k . 's']) ? $k . 's' : 'system';
+        return isset(self::CATEGORIES[$k.'s']) ? $k.'s' : 'system';
     }
 }

@@ -20,7 +20,7 @@
     if (!btn || !out || !latI || !lngI) return;
 
     var GOOD = 20, WEAK = 50, MAX_WAIT = 12000;
-    var BARANGAY = { lat: 7.421, lng: 125.706 };   // map center when there is no reading at all
+    var BARANGAY = { lat: 7.3850, lng: 125.6582 };   // map center when there is no reading at all
     var map = null, marker = null, circle = null, watchId = null, timer = null, best = null;
     var needsConfirm = false;   // true while a weak pin waits for the resident to tap the right spot
     var isComputer = !(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1);
@@ -88,7 +88,7 @@
             if (p) {
                 marker.setLatLng([p.lat, p.lng]).addTo(map);
                 // The shaded area shows how far off the reading may be (capped so it stays readable)
-                if (p.accuracy) circle = L.circle([p.lat, p.lng], { radius: Math.min(p.accuracy, 1500), color: p.accuracy > WEAK ? '#E57373' : '#7FB2FF', weight: 1, fillOpacity: .12, interactive: false }).addTo(map);
+                if (p.accuracy) circle = L.circle([p.lat, p.lng], { radius: Math.min(p.accuracy, 1500), color: p.accuracy > WEAK ? '#E57373' : '#22C8D0', weight: 1, fillOpacity: .12, interactive: false }).addTo(map);
             } else {
                 map.removeLayer(marker);
             }

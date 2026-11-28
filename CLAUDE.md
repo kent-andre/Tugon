@@ -112,6 +112,16 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - The application is served by Laravel Herd at `https?://[kebab-case-project-dir].test`. Use the `get-absolute-url` tool to generate valid URLs. Never run commands to serve the site. It is always available.
 - Use the `herd` CLI to manage services, PHP versions, and sites (e.g. `herd sites`, `herd services:start <service>`, `herd php:list`). Run `herd list` to discover all available commands.
 
+=== tests rules ===
+
+# Test Enforcement
+
+- Add or update tests for behavior and logic changes when a test provides meaningful regression coverage.
+- Pure copy, styling, and layout-only changes do not require new or updated tests.
+- When test coverage applies, run the affected tests and ensure they pass.
+- Test the changed behavior and its important failure modes, but do not add tests beyond them.
+- Read the `testing-best-practices` skill before writing tests.
+
 === laravel/core rules ===
 
 # Do Things the Laravel Way
@@ -166,3 +176,100 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - After the feature tests pass, ask the user to run the complete suite with `php artisan test --compact`.
 
 </laravel-boost-guidelines>
+
+# Design rules
+
+These apply to every UI change. They take precedence over any design skill (impeccable, design-taste-frontend, frontend-design, emil-design-eng): use those skills for craft and review, but when one conflicts with a rule below, follow the rule here.
+
+## Layout & spacing
+
+- Spacing scale only: 4, 8, 16, 24, 32, 48, 64, 96, 128px. Define them as CSS variables (`--space-1` … `--space-9`) and use those, no random values.
+- Section padding: 128px top/bottom on desktop, 80px on mobile.
+- Max content width 1200px; text blocks max 65ch.
+- One idea per section. No more than one primary button per section.
+- Prefer content on the background over boxed cards. Use cards only when items are clickable.
+
+## Color & type
+
+- One accent color (the existing blue). Green and red are ONLY for status (available / emergency).
+- Three type sizes for headings (display, h2, h3) and two for body (base, small). No in-between sizes.
+
+## Motion
+
+- Animate only `transform` and `opacity`.
+- Durations 200–400ms, easing `cubic-bezier(.2,.8,.2,1)`.
+- Nothing loops forever except small status dots.
+- Every animation must respect `prefers-reduced-motion` (show the final state instantly).
+- No smooth-scroll hijacking libraries. Target users are on budget Android phones with mobile data, so keep JS light and test at 360px width.
+
+## Content
+
+- Never show the same information twice on one page.
+- Keep every existing try/catch around model queries so the page still loads if a table is missing.
+- Keep all strings wrapped in `__()` for translation.
+
+# Coding guidelines (Karpathy)
+
+Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+
+## 1. Think Before Coding
+
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+
+Before implementing:
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them - don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+## 2. Simplicity First
+
+**Minimum code that solves the problem. Nothing speculative.**
+
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+## 3. Surgical Changes
+
+**Touch only what you must. Clean up only your own mess.**
+
+When editing existing code:
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it - don't delete it.
+
+When your changes create orphans:
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: Every changed line should trace directly to the user's request.
+
+## 4. Goal-Driven Execution
+
+**Define success criteria. Loop until verified.**
+
+Transform tasks into verifiable goals:
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan:
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+---
+
+**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Relative, so photos load from whatever address the visitor used (tugon.test, a LAN IP or
+            // a hosting URL). Built from APP_URL they pointed at tugon.test and broke on other devices.
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

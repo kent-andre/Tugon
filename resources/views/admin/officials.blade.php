@@ -8,28 +8,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  @include('partials.favicon')
   <meta charset="UTF-8">
   <title>Officials - Tugon Admin</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.51.0/dist/tabler-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --ref-blue: #4F5FE0; --ref-navy-text: #1E2340; --ref-gray-text: #6B7280;
-      --ref-bg: #F5F6FA; --ref-border: #E4E6EF; --ref-red: #D64545;
+      --ref-blue: #007F94; --ref-navy-text: #13292F; --ref-gray-text: #6A7476;
+      --ref-bg: #F5F6FA; --ref-border: #E2E8E9; --ref-red: #D64545;
     }
-    body { font-family: 'Lato', sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); margin: 0; }
+    body { font-family: 'Host Grotesk', 'Segoe UI', Arial, sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); margin: 0; }
 
     .admin-layout { display: flex; min-height: 100vh; }
-    .admin-sidebar { width: 250px; background: #1E2340; padding: 24px 18px; flex-shrink: 0; }
+    .admin-sidebar { width: 250px; background: #13292F; padding: 24px 18px; flex-shrink: 0; }
     .admin-sidebar .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; padding: 0 6px; }
     .admin-sidebar .brand-logo-lg { width: 34px; height: 34px; border-radius: 50%; background: var(--ref-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
     .admin-sidebar .brand-name { color: #fff; font-size: 15px; font-weight: 700; }
-    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #7A80A8; padding: 10px 12px 6px; }
-    .sidebar-link { display: flex; align-items: center; gap: 10px; color: #C4C8E8; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 2px; }
+    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #6D8891; padding: 10px 12px 6px; }
+    .sidebar-link { display: flex; align-items: center; gap: 10px; color: #BACFD6; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 2px; }
     .sidebar-link i { font-size: 17px; }
     .sidebar-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
     .sidebar-link.active { background: var(--ref-blue); color: #fff; }
@@ -39,16 +40,16 @@
     .admin-topbar h4 { font-weight: 800; margin: 0; }
 
     .btn-new-official { background: var(--ref-blue); color: #fff; border: none; border-radius: 8px; padding: 9px 18px; font-weight: 600; font-size: 13.5px; }
-    .btn-new-official:hover { background: #3E4DCB; color: #fff; }
+    .btn-new-official:hover { background: #006C7D; color: #fff; }
 
     .group-heading { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ref-gray-text); margin: 26px 0 12px; display: flex; align-items: center; gap: 8px; }
-    .group-count { background: #E7EAFD; color: var(--ref-blue); border-radius: 999px; padding: 1px 8px; font-size: 11px; }
+    .group-count { background: #E2EEF2; color: var(--ref-blue); border-radius: 999px; padding: 1px 8px; font-size: 11px; }
     .group-empty { font-size: 13px; color: var(--ref-gray-text); background: #fff; border: 1px dashed var(--ref-border); border-radius: 12px; padding: 16px 18px; }
 
     .official-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
     .official-card { background: #fff; border: 1px solid var(--ref-border); border-radius: 12px; padding: 16px 18px; position: relative; }
     .official-card .avatar {
-      width: 44px; height: 44px; border-radius: 50%; background: #E7EAFD; color: var(--ref-blue);
+      width: 44px; height: 44px; border-radius: 50%; background: #E2EEF2; color: var(--ref-blue);
       display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; margin-bottom: 10px; overflow: hidden;
     }
     .official-card .avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -99,6 +100,7 @@
                 $payload = [
                   'id' => $o->id, 'group' => $o->group, 'name' => $o->name, 'position' => $o->position,
                   'committee' => $o->committee, 'contact' => $o->contact, 'term' => $o->term, 'photo' => $o->photoUrl(),
+                  'birthdate' => $o->birthdate?->toDateString(), 'bio' => $o->bio, 'email' => $o->email,
                   'update' => route('admin.officials.update', $o), 'destroy' => route('admin.officials.destroy', $o),
                 ];
               @endphp
@@ -176,6 +178,18 @@
                 <input type="text" class="form-control" id="formTerm" name="term" maxlength="40" value="{{ old('term') }}" placeholder="e.g. 2023 - 2026">
               </div>
             </div>
+            <div class="mb-3">
+              <label class="form-label" for="formEmail">Email <span class="text-muted fw-normal">(optional, shown on the About page)</span></label>
+              <input type="email" class="form-control" id="formEmail" name="email" maxlength="120" value="{{ old('email') }}" placeholder="name@example.com">
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="formBirthdate">Birthdate <span class="text-muted fw-normal">(optional, public: only with the official's permission)</span></label>
+              <input type="date" class="form-control" id="formBirthdate" name="birthdate" value="{{ old('birthdate') }}" max="{{ now()->subDay()->toDateString() }}">
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="formBio">About <span class="text-muted fw-normal">(optional, shown on the About page)</span></label>
+              <textarea class="form-control" id="formBio" name="bio" rows="3" maxlength="500" placeholder="A short introduction, in the official's own words">{{ old('bio') }}</textarea>
+            </div>
             <div>
               <label class="form-label" for="formPhoto">Photo <span class="text-muted fw-normal">(optional, shown on the resident directory)</span></label>
               <input type="file" class="form-control" id="formPhoto" name="photo" accept="image/*">
@@ -237,6 +251,9 @@
       field('formCommittee').value = d.committee || '';
       field('formContact').value = d.contact || '';
       field('formTerm').value = d.term || '';
+      field('formEmail').value = d.email || '';
+      field('formBirthdate').value = d.birthdate || '';
+      field('formBio').value = d.bio || '';
       field('removePhotoWrap').classList.toggle('d-none', !d.photo);
       modal.show();
     }
@@ -266,7 +283,6 @@
     @endif
   </script>
 
-  <link href="{{ asset('css/pabarang.css') }}" rel="stylesheet">
-  <link href="{{ asset('css/pabarang-admin.css') }}" rel="stylesheet">
+  <link href="{{ asset('css/pabarang.css') }}?v={{ @filemtime(public_path('css/pabarang.css')) }}" rel="stylesheet">
 </body>
 </html>

@@ -7,28 +7,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  @include('partials.favicon')
   <meta charset="UTF-8">
   <title>Manage Announcements - Tugon Admin</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.51.0/dist/tabler-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --ref-blue: #4F5FE0; --ref-navy-text: #1E2340; --ref-gray-text: #6B7280;
-      --ref-bg: #F5F6FA; --ref-border: #E4E6EF; --ref-red: #D64545;
+      --ref-blue: #007F94; --ref-navy-text: #13292F; --ref-gray-text: #6A7476;
+      --ref-bg: #F5F6FA; --ref-border: #E2E8E9; --ref-red: #D64545;
     }
-    body { font-family: 'Lato', sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); margin: 0; }
+    body { font-family: 'Host Grotesk', 'Segoe UI', Arial, sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); margin: 0; }
 
     .admin-layout { display: flex; min-height: 100vh; }
-    .admin-sidebar { width: 250px; background: #1E2340; padding: 24px 18px; flex-shrink: 0; }
+    .admin-sidebar { width: 250px; background: #13292F; padding: 24px 18px; flex-shrink: 0; }
     .admin-sidebar .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; padding: 0 6px; }
     .admin-sidebar .brand-logo-lg { width: 34px; height: 34px; border-radius: 50%; background: var(--ref-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
     .admin-sidebar .brand-name { color: #fff; font-size: 15px; font-weight: 700; }
-    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #7A80A8; padding: 10px 12px 6px; }
-    .sidebar-link { display: flex; align-items: center; gap: 10px; color: #C4C8E8; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 2px; }
+    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #6D8891; padding: 10px 12px 6px; }
+    .sidebar-link { display: flex; align-items: center; gap: 10px; color: #BACFD6; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 2px; }
     .sidebar-link i { font-size: 17px; }
     .sidebar-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
     .sidebar-link.active { background: var(--ref-blue); color: #fff; }
@@ -38,7 +39,7 @@
     .admin-topbar h4 { font-weight: 800; margin: 0; }
 
     .btn-new-announcement { background: var(--ref-blue); color: #fff; border: none; border-radius: 8px; padding: 9px 18px; font-weight: 600; font-size: 13.5px; }
-    .btn-new-announcement:hover { background: #3E4DCB; color: #fff; }
+    .btn-new-announcement:hover { background: #006C7D; color: #fff; }
 
     /* Same tag colors as the resident page - the admin picks the category,
        so these must match exactly what the resident will see. */
@@ -46,8 +47,8 @@
     .tag-health { background: #E1F5E4; color: #1E7A34; }
     .tag-advisory { background: #FDE8E8; color: #D64545; }
     .tag-utility { background: #FDF1D8; color: #92650C; }
-    .tag-event { background: #E7EAFD; color: var(--ref-blue); }
-    .tag-assistance { background: #E1EEFB; color: #0C5FA1; }
+    .tag-event { background: #E2EEF2; color: var(--ref-blue); }
+    .tag-assistance { background: #E4EFEE; color: #006B68; }
 
     .announcement-row { background: #fff; border: 1px solid var(--ref-border); border-radius: 12px; padding: 18px 20px; margin-bottom: 12px; }
     .announcement-title { font-size: 15px; font-weight: 700; margin: 8px 0 4px; }
@@ -67,10 +68,10 @@
     .popup-status.off { background: #EDEDED; color: #555; }
     .popup-updated { font-size: 12px; color: var(--ref-gray-text); }
 
-    .popup-preview { width: 100%; max-width: 340px; background: #fff; border: 1px solid var(--ref-border); border-radius: 16px; box-shadow: 0 10px 30px rgba(20, 24, 55, .14); padding: 16px; flex-shrink: 0; }
+    .popup-preview { width: 100%; max-width: 340px; background: #fff; border: 1px solid var(--ref-border); border-radius: 16px; box-shadow: 0 10px 30px rgba(6,31,38, .14); padding: 16px; flex-shrink: 0; }
     .popup-preview.is-off { opacity: .55; }
     .pv-eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: var(--ref-blue); margin-bottom: 8px; }
-    .pv-image { height: 120px; border-radius: 8px; background: #E9EAF0 center / cover no-repeat; display: flex; align-items: center; justify-content: center; color: #9AA0B4; font-size: 30px; margin-bottom: 12px; }
+    .pv-image { height: 120px; border-radius: 8px; background: #E7EBEC center / cover no-repeat; display: flex; align-items: center; justify-content: center; color: #96A4A7; font-size: 30px; margin-bottom: 12px; }
     .pv-title { font-size: 15px; font-weight: 800; margin-bottom: 6px; overflow-wrap: anywhere; }
     .pv-body { font-size: 12px; color: var(--ref-gray-text); margin-bottom: 14px; overflow-wrap: anywhere; }
     .pv-actions { display: flex; justify-content: flex-end; gap: 8px; }
@@ -411,7 +412,6 @@
     @endif
   </script>
 
-  <link href="{{ asset('css/pabarang.css') }}" rel="stylesheet">
-  <link href="{{ asset('css/pabarang-admin.css') }}" rel="stylesheet">
+  <link href="{{ asset('css/pabarang.css') }}?v={{ @filemtime(public_path('css/pabarang.css')) }}" rel="stylesheet">
 </body>
 </html>

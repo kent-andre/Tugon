@@ -9,18 +9,18 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 
-// Dispatched with dispatchAfterResponse() from ConcernController, so it runs
-// right after the resident gets the tracking code. If a queue worker is set up
-// later, change that call to dispatch() and it moves to the queue.
+// Queued from ConcernController, so the resident gets the tracking code right away
+// while a queue worker (php artisan queue:work) runs the slow AI check.
 class CheckConcernPhoto implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 1;
 
-    public function __construct(public string $trackingCode)
-    {
-    }
+    /** Seconds the worker allows: the AI call can take up to about a minute with its retry. */
+    public int $timeout = 120;
+
+    public function __construct(public string $trackingCode) {}
 
     public function handle(PhotoCheckService $service): void
     {

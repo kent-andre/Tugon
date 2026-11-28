@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Announcement extends Model
 {
-    protected $fillable = ['category', 'title', 'body', 'pinned', 'posted_by', 'admin_id'];
+    protected $fillable = ['category', 'title', 'body', 'image_path', 'pinned', 'posted_by', 'admin_id'];
 
     protected $casts = ['pinned' => 'boolean'];
 

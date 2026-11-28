@@ -11,16 +11,16 @@ class DocumentRequest extends Model
     protected $fillable = ['ref', 'resident_id', 'type', 'status', 'summary', 'details', 'files', 'note', 'assessed', 'handled_by'];
 
     protected $casts = [
-        'details'  => 'array',
-        'files'    => 'array',
+        'details' => 'array',
+        'files' => 'array',
         'assessed' => 'boolean',
     ];
 
     /** Allowed status moves. Anything else is refused by the controller. */
     public const NEXT = [
-        'pending'    => ['processing', 'rejected'],
+        'pending' => ['processing', 'rejected'],
         'processing' => ['ready', 'rejected'],
-        'ready'      => ['completed'],
+        'ready' => ['completed'],
     ];
 
     public function resident(): BelongsTo
@@ -36,10 +36,11 @@ class DocumentRequest extends Model
     /** DOC-2026-0001. Call inside a DB transaction. */
     public static function nextRef(): string
     {
-        $prefix = 'DOC-' . now()->year . '-';
-        $last = static::where('ref', 'like', $prefix . '%')->lockForUpdate()->orderByDesc('ref')->value('ref');
+        $prefix = 'DOC-'.now()->year.'-';
+        $last = static::where('ref', 'like', $prefix.'%')->lockForUpdate()->orderByDesc('ref')->value('ref');
         $n = $last ? ((int) substr($last, -4)) + 1 : 1;
-        return $prefix . str_pad((string) $n, 4, '0', STR_PAD_LEFT);
+
+        return $prefix.str_pad((string) $n, 4, '0', STR_PAD_LEFT);
     }
 
     public function typeName(): string
@@ -53,8 +54,9 @@ class DocumentRequest extends Model
         if (! $r) {
             return 'Deleted account';
         }
-        $name = $r->name ?? trim(($r->first_name ?? '') . ' ' . ($r->last_name ?? ''));
-        return $name !== '' ? $name : ($r->resident_code ?? 'Resident #' . $r->id);
+        $name = $r->name ?? trim(($r->first_name ?? '').' '.($r->last_name ?? ''));
+
+        return $name !== '' ? $name : ($r->resident_code ?? 'Resident #'.$r->id);
     }
 
     /** [[status, iso], ...] - the shape both pages' timelines use. */
@@ -69,22 +71,24 @@ class DocumentRequest extends Model
         $r = $this->resident;
 
         return [
-            'id'       => $this->id,
-            'ref'      => $this->ref,
-            'type'     => $this->type,
-            'status'   => $this->status,
+            'id' => $this->id,
+            'ref' => $this->ref,
+            'type' => $this->type,
+            'status' => $this->status,
             'resident' => $this->residentName(),
-            'zone'     => (string) ($r?->zone ?? $r?->purok ?? ''),
-            'contact'  => (string) ($r?->contact_number ?? $r?->contact ?? $r?->phone ?? ''),
-            'summary'  => $this->summary,
-            'details'  => (object) ($this->details ?? []),
-            'files'    => collect($this->files ?? [])->map(fn ($f, $i) => [
-                'name' => ($f['label'] ?? 'File') . ' - ' . ($f['name'] ?? 'file'),
-                'url'  => route('admin.documents.file', [$this->id, $i]),
+            'zone' => (string) ($r?->zone ?? $r?->purok ?? ''),
+            'contact' => (string) ($r?->contact_number ?? $r?->contact ?? $r?->phone ?? ''),
+            'summary' => $this->summary,
+            'details' => (object) ($this->details ?? []),
+            'files' => collect($this->files ?? [])->map(fn ($f, $i) => [
+                'name' => ($f['label'] ?? 'File').' - '.($f['name'] ?? 'file'),
+                'url' => route('admin.documents.file', [$this->id, $i]),
+                // Photo check (CheckUploadedIdPhoto). Null until it has run, and for PDFs.
+                'check' => $f['check'] ?? null,
             ])->values()->all(),
-            'note'     => (string) ($this->note ?? ''),
+            'note' => (string) ($this->note ?? ''),
             'assessed' => (bool) $this->assessed,
-            'log'      => $this->logArray(),
+            'log' => $this->logArray(),
         ];
     }
 
@@ -92,13 +96,13 @@ class DocumentRequest extends Model
     public function toResidentArray(): array
     {
         return [
-            'id'      => $this->id,
-            'ref'     => $this->ref,
-            'type'    => $this->type,
-            'status'  => $this->status,
+            'id' => $this->id,
+            'ref' => $this->ref,
+            'type' => $this->type,
+            'status' => $this->status,
             'summary' => $this->summary,
-            'note'    => (string) ($this->note ?? ''),
-            'log'     => $this->logArray(),
+            'note' => (string) ($this->note ?? ''),
+            'log' => $this->logArray(),
         ];
     }
 }

@@ -1,31 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  @include('partials.favicon')
   <meta charset="UTF-8">
   <title>Concern Map - Tugon Admin</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.51.0/dist/tabler-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <style>
     :root {
-      --ref-blue: #4F5FE0; --ref-navy-text: #1E2340; --ref-gray-text: #6B7280;
-      --ref-bg: #F5F6FA; --ref-border: #E4E6EF; --ref-red: #D64545;
-      --c-pending: #F5B942; --c-progress: #4F5FE0; --c-resolved: #4CAF50;
+      --ref-blue: #007F94; --ref-navy-text: #13292F; --ref-gray-text: #6A7476;
+      --ref-bg: #F5F6FA; --ref-border: #E2E8E9; --ref-red: #D64545;
+      --c-pending: #F5B942; --c-progress: #007F94; --c-resolved: #4CAF50;
     }
-    body { font-family: 'Lato', sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); margin: 0; }
+    body { font-family: 'Host Grotesk', 'Segoe UI', Arial, sans-serif; color: var(--ref-navy-text); background: var(--ref-bg); margin: 0; }
 
     .admin-layout { display: flex; min-height: 100vh; }
-    .admin-sidebar { width: 250px; background: #1E2340; padding: 24px 18px; flex-shrink: 0; }
+    .admin-sidebar { width: 250px; background: #13292F; padding: 24px 18px; flex-shrink: 0; }
     .admin-sidebar .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; padding: 0 6px; }
     .admin-sidebar .brand-logo-lg { width: 34px; height: 34px; border-radius: 50%; background: var(--ref-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
     .admin-sidebar .brand-name { color: #fff; font-size: 15px; font-weight: 700; }
-    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #7A80A8; padding: 10px 12px 6px; }
-    .sidebar-link { display: flex; align-items: center; gap: 10px; color: #C4C8E8; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 2px; }
+    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #6D8891; padding: 10px 12px 6px; }
+    .sidebar-link { display: flex; align-items: center; gap: 10px; color: #BACFD6; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 2px; }
     .sidebar-link i { font-size: 17px; }
     .sidebar-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
     .sidebar-link.active { background: var(--ref-blue); color: #fff; }
@@ -35,7 +36,7 @@
     .admin-topbar h4 { font-weight: 800; margin: 0; }
     .admin-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--ref-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; }
 
-    .privacy-banner { background: #E7EAFD; border: 1px solid #C6CBF7; border-radius: 10px; padding: 12px 16px; font-size: 12.5px; margin-bottom: 16px; }
+    .privacy-banner { background: #E2EEF2; border: 1px solid #B8D4DF; border-radius: 10px; padding: 12px 16px; font-size: 12.5px; margin-bottom: 16px; }
 
     .filter-bar { background: #fff; border: 1px solid var(--ref-border); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
     .filter-bar select { font-size: 13px; }
@@ -66,17 +67,16 @@
 
     /* Custom marker styling */
     .concern-marker { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
-    .concern-marker.unverified-ring { border: 3px solid var(--ref-red); }
 
     .popup-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 8px; }
     .popup-anon { background: #EDEDED; color: #555; }
 
     /* Street / Satellite / 3D switch. Sits on top of both the 2D and the 3D map. */
     .basemap-switch { position: absolute; top: 12px; right: 12px; z-index: 1001; display: flex; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); overflow: hidden; }
-    .basemap-switch button { border: 0; background: #fff; color: #1E2340; font: 600 12.5px 'Lato', sans-serif; padding: 7px 12px; display: flex; align-items: center; gap: 5px; cursor: pointer; }
-    .basemap-switch button + button { border-left: 1px solid #E4E6EF; }
-    .basemap-switch button:hover { background: #F1F3FE; }
-    .basemap-switch button.active { background: #4F5FE0; color: #fff; }
+    .basemap-switch button { border: 0; background: #fff; color: #13292F; font: 600 12.5px 'Host Grotesk', 'Segoe UI', Arial, sans-serif; padding: 7px 12px; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    .basemap-switch button + button { border-left: 1px solid #E2E8E9; }
+    .basemap-switch button:hover { background: #EEF5F7; }
+    .basemap-switch button.active { background: #007F94; color: #fff; }
     .basemap-switch .sep { width: 6px; background: #F5F6FA; }
 
     /* 3D map (MapLibre GL JS) fills the same box as the 2D map */
@@ -84,11 +84,11 @@
     #map3dWrap.show { display: block; }
     #concernMap3d { position: absolute; inset: 0; }
     .map-container.is-3d #fullConcernMap { visibility: hidden; }
-    .map-help { position: absolute; bottom: 16px; right: 12px; z-index: 500; background: rgba(30,35,64,.85); color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 11.5px; display: none; }
+    .map-help { position: absolute; bottom: 16px; right: 12px; z-index: 500; background: rgba(19,41,47,.85); color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 11.5px; display: none; }
     .map-container.is-3d .map-help { display: block; }
     .map-notice { position: absolute; top: 56px; right: 12px; z-index: 1001; max-width: 320px; background: #FFF7E6; border: 1px solid #F3DFA7; color: #7A520A; border-radius: 8px; padding: 8px 12px; font-size: 12.5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: none; }
     .map-notice.show { display: block; }
-    .maplibregl-popup-content { font-family: 'Lato', sans-serif; border-radius: 10px; padding: 12px 14px; }
+    .maplibregl-popup-content { font-family: 'Host Grotesk', 'Segoe UI', Arial, sans-serif; border-radius: 10px; padding: 12px 14px; }
     .maplibregl-marker .concern-marker { cursor: pointer; }
     @media (max-width: 600px) { .map-help { display: none !important; } }
   </style>
@@ -127,11 +127,6 @@
           <option value="Neighbor Dispute">Neighbor Dispute</option>
           <option value="Other">Other</option>
         </select>
-        <select class="form-select form-select-sm" id="filterVerify" style="width: auto;">
-          <option value="all">All Verification</option>
-          <option value="unverified">Unverified only</option>
-          <option value="verified">Verified only</option>
-        </select>
       </div>
 
       <div class="map-layout">
@@ -160,8 +155,7 @@
             <div class="legend-row"><span class="legend-dot" style="background:var(--c-pending);"></span> Pending</div>
             <div class="legend-row"><span class="legend-dot" style="background:var(--c-progress);"></span> In Progress</div>
             <div class="legend-row"><span class="legend-dot" style="background:var(--c-resolved);"></span> Resolved</div>
-            <div class="legend-row"><span class="legend-dot" style="border: 2px solid var(--ref-red); background:#fff;"></span> Unverified (red ring)</div>
-            <div class="legend-row"><span class="legend-dot" style="background:rgba(79,95,224,.18); border:1px solid #4F5FE0; width:14px; height:14px;"></span> Shaded area: where it could really be</div>
+            <div class="legend-row"><span class="legend-dot" style="background:rgba(0,127,148,.18); border:1px solid #007F94; width:14px; height:14px;"></span> Shaded area: where it could really be</div>
           </div>
         </div>
 
@@ -209,9 +203,9 @@
     function esc(v) { const d = document.createElement('div'); d.textContent = v == null ? '' : v; return d.innerHTML; }
 
     const statusColor = { pending: 'var(--c-pending)', progress: 'var(--c-progress)', blotter: 'var(--c-progress)', resolved: 'var(--c-resolved)' };
-    const statusColorHex = { pending: '#F5B942', progress: '#4F5FE0', blotter: '#4F5FE0', resolved: '#4CAF50' };
+    const statusColorHex = { pending: '#F5B942', progress: '#007F94', blotter: '#007F94', resolved: '#4CAF50' };
 
-    const map = L.map('fullConcernMap').setView([7.421, 125.706], 14);
+    const map = L.map('fullConcernMap').setView([7.3850, 125.6582], 14);
     const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
     });
@@ -253,10 +247,9 @@
     let circles = []; // shaded area: where the place could really be
 
     function buildIcon(c) {
-      const ring = c.verify === 'unverified' ? ' unverified-ring' : '';
       return L.divIcon({
         className: '',
-        html: `<div class="concern-marker${ring}" style="background:${statusColorHex[c.status]};"></div>`,
+        html: `<div class="concern-marker" style="background:${statusColorHex[c.status]};"></div>`,
         iconSize: [22, 22],
         iconAnchor: [11, 11]
       });
@@ -285,7 +278,6 @@
     function render() {
       const fStatus = document.getElementById('filterStatus').value;
       const fCategory = document.getElementById('filterCategory').value;
-      const fVerify = document.getElementById('filterVerify').value;
 
       // Clear existing markers and accuracy circles
       Object.values(markers).forEach(m => map.removeLayer(m));
@@ -295,8 +287,7 @@
 
       const filtered = concerns.filter(c =>
         (fStatus === 'all' || c.status === fStatus) &&
-        (fCategory === 'all' || c.category === fCategory) &&
-        (fVerify === 'all' || c.verify === fVerify)
+        (fCategory === 'all' || c.category === fCategory)
       );
 
       // Rebuild markers
@@ -311,7 +302,7 @@
         if (a && !a.hand && a.m) {
           circles.push(L.circle([c.lat, c.lng], {
             radius: a.m, weight: 1, interactive: false,
-            color: a.m > 50 ? '#D64545' : statusColorHex[c.status] || '#4F5FE0',
+            color: a.m > 50 ? '#D64545' : statusColorHex[c.status] || '#007F94',
             fillOpacity: a.m > 50 ? 0.08 : 0.12
           }).addTo(map));
         }
@@ -483,7 +474,7 @@
             map3d.addLayer({
               id: 'buildings-3d', type: 'fill-extrusion', source: src, 'source-layer': 'building', minzoom: 14,
               paint: {
-                'fill-extrusion-color': '#D9DCE8',
+                'fill-extrusion-color': '#D6DEE0',
                 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
                 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
                 'fill-extrusion-opacity': 0.85
@@ -502,7 +493,7 @@
       map3d = null;
     }
 
-    // Same pins as 2D: status color, red ring when unverified
+    // Same pins as 2D: status color
     function drawPins3d(list) {
       lastFiltered = list;
       if (!map3d) return;
@@ -510,7 +501,7 @@
       markers3d = {};
       list.forEach(c => {
         const el = document.createElement('div');
-        el.className = 'concern-marker' + (c.verify === 'unverified' ? ' unverified-ring' : '');
+        el.className = 'concern-marker';
         el.style.background = statusColorHex[c.status] || statusColorHex.pending;
         el.setAttribute('role', 'button');
         el.setAttribute('aria-label', c.ref + ', ' + c.category);
@@ -525,7 +516,6 @@
 
     document.getElementById('filterStatus').addEventListener('change', render);
     document.getElementById('filterCategory').addEventListener('change', render);
-    document.getElementById('filterVerify').addEventListener('change', render);
 
     render(); // initial draw
 
@@ -535,7 +525,6 @@
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <link href="{{ asset('css/pabarang.css') }}" rel="stylesheet">
-<link href="{{ asset('css/pabarang-admin.css') }}" rel="stylesheet">
+  <link href="{{ asset('css/pabarang.css') }}?v={{ @filemtime(public_path('css/pabarang.css')) }}" rel="stylesheet">
 </body>
 </html>
